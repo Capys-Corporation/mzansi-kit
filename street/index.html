@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Build a street</title>
+<meta name="description" content="Put South African houses, taxis, people, food and trees together, then save the picture. Free, in your browser.">
+<meta name="theme-color" content="#2b2d31">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="i/veh_taxi_minibus_a.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="preload" as="font" type="font/woff2" href="archivo.woff2" crossorigin>
+</head>
+<body>
+<header class="top">
+  <h1>Build a street</h1>
+  <div class="top__do">
+    <button id="undo" class="quiet" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h11a4 4 0 0 1 0 8h-2"/></svg><span>Undo</span></button>
+    <button id="redo" class="quiet" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H9a4 4 0 0 0 0 8h2"/></svg><span>Redo</span></button>
+    <button id="start" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg><span>Start again</span></button>
+    <button id="share" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span>Get a link</span></button>
+    <button id="save" class="main" aria-label="Save picture">Save<span> picture</span></button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <canvas id="view" tabindex="0" role="application" aria-label="Your street" aria-describedby="keys"></canvas>
+  <p id="keys" class="hidden">Keyboard: N and B go to the next or previous thing. Arrow keys move it, R turns it, plus and minus lift and lower it, D copies it, Delete removes it. Escape lets go.</p>
+  <p id="hint" class="hint">Pick a thing to put it in your street.</p>
+  <p id="say" class="say" role="status" aria-live="polite"></p>
+  <div class="bar" id="bar" hidden>
+    <p id="name"></p>
+    <div class="bar__do">
+      <button data-do="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.5 10A7.5 7.5 0 1 1 5 14"/></svg><span>Turn left</span></button>
+      <button data-do="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.5 10A7.5 7.5 0 1 0 19 14"/></svg><span>Turn right</span></button>
+      <button data-do="up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Lift</span></button>
+      <button data-do="down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Lower</span></button>
+      <button data-do="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg><span>Copy</span></button>
+      <button data-do="apart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM4 14h6v6H4z"/></svg><span>Take apart</span></button>
+      <button data-do="remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Remove</span></button>
+      <button data-do="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 5 5L19 7"/></svg><span>Done</span></button>
+    </div>
+    <div class="poses" id="poses" role="group" aria-label="Movement" hidden>
+      <button data-pose="idle">Stand</button><button data-pose="sit">Sit</button><button data-pose="walk">Walk</button><button data-pose="run">Run</button><button data-pose="wave">Wave</button>
+    </div>
+  </div>
+</main>
+
+<section class="tray" id="tray" aria-label="Things to put in your street">
+  <div class="tray__head">
+    <label class="find"><span class="hidden">Find a thing</span><input id="find" type="search" placeholder="Find a thing, for example taxi" autocomplete="off" enterkeyhint="search"></label>
+    <button id="fold" class="quiet" aria-expanded="true" aria-controls="cards"><span>Hide</span></button>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Groups"></nav>
+  <div class="cards" id="cards"></div>
+  <div class="ground">
+    <div class="pick" role="group" aria-label="Ground"><span>Ground</span><span id="grounds"></span></div>
+    <div class="pick" role="group" aria-label="Light"><span>Light</span><button data-light="day" aria-pressed="true">Day</button><button data-light="late" aria-pressed="false">Late</button></div>
+  </div>
+</section>
+
+<dialog id="startbox" aria-labelledby="startt">
+  <h2 id="startt">Start from</h2>
+  <p>This replaces the street you have now. Undo brings it back.</p>
+  <div class="choices" id="starts"></div>
+  <button class="close" data-close>Keep my street</button>
+</dialog>
+<dialog id="savebox" aria-labelledby="savet">
+  <h2 id="savet">Save picture</h2>
+  <img id="shot" alt="How your picture will look">
+  <div class="pick" role="group" aria-label="Shape"><span>Shape</span><button data-shape="wide" aria-pressed="true">Wide</button><button data-shape="square" aria-pressed="false">Square</button><button data-shape="tall" aria-pressed="false">Tall</button></div>
+  <label class="tick"><input type="checkbox" id="line" checked> Say where the models come from, in small letters</label>
+  <a id="get" class="main" download="my-street.png">Save</a>
+  <button class="close" data-close>Go back</button>
+  <p class="small">You may use the picture for anything, also to sell things. Keep the small line, or name us where you show the picture. Either is enough.</p>
+</dialog>
+<dialog id="linkbox" aria-labelledby="linkt">
+  <h2 id="linkt">A link to this street</h2>
+  <p>Anyone who opens it gets their own copy to change. The whole street is inside the link, so nothing is stored anywhere else.</p>
+  <label><span class="hidden">Link</span><input id="link" readonly></label>
+  <button class="main" id="copylink">Copy the link</button>
+  <button class="close" data-close>Go back</button>
+</dialog>
+<noscript><p class="stop">This page needs JavaScript to draw your street.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

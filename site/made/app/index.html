@@ -1,0 +1,24 @@
+<!doctype html><html lang="en-ZA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../../pictures/icon.png"><title>Corner shop</title>
+<style>@font-face{font-family:Archivo;src:url(../../archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+html,body{margin:0;height:100%;background:#faf4e8;color:#201e26;font:600 17px/1.3 Archivo,system-ui,sans-serif}body{display:flex;flex-direction:column;max-width:520px;margin:auto;overflow:hidden}
+.pic{position:relative;flex:0 0 47%;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}section{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column}
+h1{margin:0;font-size:33px;font-weight:850;letter-spacing:-.02em}p{margin:4px 0 12px;color:#6b625e;font-weight:500}ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1.5px solid #e2d6c4;font-size:19px}li b{margin-left:auto;font-weight:600;color:#20766a;font-size:16px}
+li button{font:inherit;width:34px;height:34px;border-radius:10px;border:1.5px solid #cdbfa9;background:none;color:#faf4e8;padding:0}li button[aria-pressed=true]{background:#20766a;border-color:#20766a}
+#go{margin-top:auto;font:inherit;font-weight:800;font-size:21px;border:0;border-radius:16px;padding:17px;background:#20766a;color:#faf4e8}#go.in{transform:scale(.96)}#go.done{background:#f6b234;color:#201e26}body{height:auto;min-height:100%;overflow:auto}.pic{flex:none;height:min(47vh,calc(100vh - 385px));min-height:190px}section{flex:1 0 auto}</style>
+<div class="pic"><canvas id="c" aria-label="Gogo waves in front of the shop"></canvas></div>
+<section><h1>Corner shop</h1><p>Order now, fetch it when you like</p><ul><li><button aria-pressed="true">✓</button>Brown bread<b>Ready at 4</b></li><li><button aria-pressed="true">✓</button>Milk, 2 litres<b>Ready at 4</b></li><li><button aria-pressed="false">✓</button>Airtime<b>Now</b></li></ul><button id="go">Order</button></section>
+<a href="../../#made" style="position:fixed;z-index:9;left:12px;top:12px;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#201e26d9;color:#faf4e8;font:700 16px/1 Archivo,system-ui,sans-serif;text-decoration:none;text-shadow:none">Back</a>
+<script type="module">
+// Corner shop: a page of an app with a living picture on top, made with mzansi-kit. The order goes nowhere: it is an example.
+import { stage, model, slab, run } from '../stage.js';
+const $ = (i) => document.getElementById(i), st = stage($('c'), { fov: 38, reach: 12 }), { scene, eye } = st; let gogo, kid, time = 0;
+slab(scene, '#cda97a');
+async function start() {
+  const put = async (n, x, z, turn = 0, y = 0) => { const o = await model(n); o.position.set(x, y, z); o.rotation.y = turn * Math.PI / 180; scene.add(o); return o; };
+  [, gogo, , kid] = await Promise.all([put('shop_spaza_house_a', 0, -3.6), put('people_gogo_a', 1.5, 0.9, -8), put('nature_jacaranda_a', -5.6, -6.5), put('people_learner_a', -1.35, 0.6, 26), put('gear_bag_checked_a', 2.5, 0.8, 20), put('animal_goat_a', 3.6, -0.6, -40)]); gogo.play('wave', 0.4); kid.play('idle', 0.3);
+}
+for (const b of document.querySelectorAll('li button')) b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+$('go').onclick = () => { $('go').className = 'done'; $('go').textContent = 'Thank you. Ready at 4'; if (kid) kid.play('wave', 0.4); };
+function step(dt) { time += dt; gogo.mixer.update(dt); kid.mixer.update(dt); eye.position.set(0.25 + 0.12 * Math.sin(time * 0.7), 1.65, 7.6); eye.lookAt(0.1, 1.72, -2); st.draw(); }
+run(step, start());
+</script></html>

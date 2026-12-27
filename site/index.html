@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>mzansi-kit: free South African 3D models</title>
+<meta name="description" content="Free South African 3D models: people, taxis, spaza shops, homes, animals, food and trees. For games, films, apps and lessons, also in paid work. Turn them round here and download them.">
+<meta name="theme-color" content="#5d9fd6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a3a" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="Everything on this street is free">
+<meta property="og:description" content="South African 3D models for your game, film, app or lesson: people, taxis, spaza shops, homes, animals and food.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{page}}pictures/share.jpg">
+<link rel="icon" href="pictures/icon.png">
+<link rel="preload" as="font" type="font/woff2" href="archivo.woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="light.js"></script>
+</head>
+<body>
+<a class="skip" href="#models">Go to the models</a>
+
+<header class="top">
+  <a class="brand" href="#top">mzansi-kit</a>
+  <nav aria-label="Page">
+    <a href="#models">Models</a>
+    <a href="#use">Use them</a>
+    <a href="#licence">Licence</a>
+    <a href="{{repo}}" data-repo>GitHub</a>
+  </nav>
+  <button class="light" id="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></g></svg><span>Evening</span></button>
+</header>
+
+<main id="top">
+<section class="hero" aria-labelledby="h">
+  <div class="hero__say">
+    <h1 id="h">Everything on this street is free</h1>
+    <p>South African 3D models for your game, film, app or lesson, also in paid work. All we ask is our name in your credits.</p>
+    <p class="hero__do">
+      <a class="main" data-all href="#models">Download them all</a>
+      <a class="plain" href="#models">See all models</a>
+    </p>
+  </div>
+  <div class="street" id="street">
+    <picture class="day">
+      <source media="(max-aspect-ratio: 1/1)" srcset="pictures/tall-day.webp" width="1200" height="1200">
+      <img src="pictures/wide-day.webp" width="2400" height="1200" fetchpriority="high" alt="A South African street in the afternoon: terrace houses, a yellow spaza shop, a hair salon, a cafe and a tailor, with a white minibus taxi, a loaded bakkie and people going about their day. A jacaranda is in flower and a flat-topped mountain stands behind.">
+    </picture>
+    <picture class="dusk">
+      <source media="(max-aspect-ratio: 1/1)" srcset="pictures/tall-dusk.webp" width="1200" height="1200">
+      <img src="pictures/wide-dusk.webp" width="2400" height="1200" loading="lazy" alt="The same South African street in the evening, with the lamps on and light in the shop windows.">
+    </picture>
+    <img id="back0" alt="">
+    <canvas id="walkers" aria-hidden="true"></canvas>
+    <canvas id="touch" aria-hidden="true"></canvas>
+    <p class="tag" id="tag" hidden></p>
+  </div>
+</section>
+
+<section class="strip" aria-label="Things in the street">
+  <p id="striphint">Pick anything in the street and turn it round.</p>
+  <ul id="instreet"></ul>
+</section>
+
+<section class="models" id="models" aria-labelledby="mh">
+  <h2 id="mh">Find your thing</h2>
+  <form class="find" role="search" id="findform">
+    <label for="find" class="hidden">Search the models</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input id="find" type="search" placeholder="Try taxi, braai or traffic light" autocomplete="off" enterkeyhint="search">
+  </form>
+  <div class="groups" id="groups" role="group" aria-label="Kinds of model"></div>
+  <div class="count">
+    <p id="count" role="status" aria-live="polite"></p>
+    <a id="groupzip" class="plain" hidden></a>
+  </div>
+  <ul class="grid" id="grid"></ul>
+  <p class="more"><button id="more" class="plain" hidden></button></p>
+  <noscript><p>This list needs JavaScript. Every model is also in the download on <a href="{{repo}}">GitHub</a>.</p></noscript>
+</section>
+
+<section class="own" aria-labelledby="oh">
+  <div>
+    <h2 id="oh">Build your own street</h2>
+    <p class="lead">Put any of these things on a road, turn them, let people walk, and save the picture. It runs in your browser and needs no 3D program.</p>
+    <p><a class="main" href="build/">Start building</a></p>
+  </div>
+  <a href="build/" tabindex="-1" aria-hidden="true"><img src="pictures/build.webp" alt="" width="1200" height="750" loading="lazy"></a>
+</section>
+
+<section class="film" id="film" aria-labelledby="fh" hidden>
+  <h2 id="fh">Watch</h2>
+  <ul class="film__list" id="filmlist"></ul>
+</section>
+
+<section class="use" id="use" aria-labelledby="uh">
+  <h2 id="uh">Put one in your project</h2>
+  <p class="lead">One unit is one metre. Every model stands on the ground, faces forward and brings its own colours.</p>
+  <div class="tabs" role="tablist" aria-label="Program" id="tabs"></div>
+  <div id="panels">
+    <section class="panel" data-name="Blender">
+      <div>
+        <ol>
+          <li>Download the GLB of the model you want.</li>
+          <li>In Blender choose File, Import, glTF 2.0 and pick the file.</li>
+          <li>For a person, open the Nonlinear Animation editor: stand, walk, run, sit and wave are all there.</li>
+          <li>Or let a script do it.</li>
+        </ol>
+        <div class="code"><pre tabindex="0"><code>import bpy
+
+bpy.ops.import_scene.gltf(filepath="/models/veh_taxi_minibus_a.glb")
+taxi = bpy.context.selected_objects[0]
+taxi.location = (2, 0, 0)</code></pre><button type="button" data-copy>Copy</button></div>
+      </div>
+    </section>
+    <section class="panel" data-name="Unity">
+      <div>
+        <ol>
+          <li>Download the zip and unpack it.</li>
+          <li>Drag the FBX and <code>colormap.png</code> together into your Assets folder. The colours find their own way.</li>
+          <li>Drag the model into your scene. It is life size and faces forward.</li>
+          <li>People bring five movements. Tick Loop Time on the Animation tab for the ones that must go on.</li>
+        </ol>
+        <div class="code"><pre tabindex="0"><code>using UnityEngine;
+
+public class Rank : MonoBehaviour
+{
+    public GameObject taxi;   // drag veh_taxi_minibus_a here
+
+    void Start()
+    {
+        for (int i = 0; i &lt; 5; i++)
+            Instantiate(taxi, new Vector3(i * 3f, 0, 0), Quaternion.identity);
+    }
+}</code></pre><button type="button" data-copy>Copy</button></div>
+      </div>
+    </section>
+    <section class="panel" data-name="Godot">
+      <div>
+        <ol>
+          <li>Copy the GLB into your project folder. Godot reads it by itself.</li>
+          <li>Drag it into your scene, or load it with a script.</li>
+          <li>People bring an AnimationPlayer with five movements: idle, walk, run, sit and wave. Switch on looping, as in the script.</li>
+        </ol>
+        <div class="code"><pre tabindex="0"><code>extends Node3D
+
+func _ready() -&gt; void:
+	var taxi = load("res://veh_taxi_minibus_a.glb").instantiate()
+	add_child(taxi)
+
+	var gogo = load("res://people_gogo_a.glb").instantiate()
+	gogo.position = Vector3(2.5, 0, 0)
+	add_child(gogo)
+
+	var player = gogo.get_node("AnimationPlayer")
+	player.get_animation("wave").loop_mode = Animation.LOOP_LINEAR
+	player.play("wave")</code></pre><button type="button" data-copy>Copy</button></div>
+      </div>
+    </section>
+    <section class="panel" data-name="Web page">
+      <div>
+        <ol>
+          <li>Put the GLB beside your page.</li>
+          <li>Load it with three.js, the free library that this page uses too.</li>
+        </ol>
+        <div class="code"><pre tabindex="0"><code>import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xa9d0e9);
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(5, 3, 8);
+camera.lookAt(0, 1, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb0a080, 3));
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.append(renderer.domElement);
+
+const taxi = (await new GLTFLoader().loadAsync('veh_taxi_minibus_a.glb')).scene;
+scene.add(taxi);
+renderer.setAnimationLoop(() =&gt; {
+  taxi.rotation.y += 0.01;
+  renderer.render(scene, camera);
+});</code></pre><button type="button" data-copy>Copy</button></div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="made" id="made" aria-labelledby="xh" hidden>
+  <h2 id="xh">Made with it</h2>
+  <ul class="made__list" id="madelist"></ul>
+</section>
+
+<section class="licence" id="licence" aria-labelledby="lh">
+  <div>
+    <h2 id="lh">Use it for anything. Name us.</h2>
+    <p class="lead">You do not pay and you do not ask. Put this line in your credits, on your page or beside your picture:</p>
+    <div class="credit">
+      <p id="credit">Models: mzansi-kit by Capys Corporation, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/</p>
+      <button class="main" data-copy="#credit">Copy the line</button>
+    </div>
+  </div>
+  <dl>
+    <dt>You may</dt>
+    <dd>Use the models in games, films, apps, lessons, adverts and prints. Sell what you make. Change the models. Put them in shops that use copy protection.</dd>
+    <dt>You must</dt>
+    <dd>Name us with the line above. If you changed a model, add the word “changed”.</dd>
+    <dt>You may not</dt>
+    <dd>Say or suggest that we support you or your work.</dd>
+    <dt>The two licences</dt>
+    <dd>The models, drawings and pictures are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The scripts that make them are <a href="LICENSE.md" data-licence>MIT</a>.</dd>
+  </dl>
+</section>
+
+<section class="care" aria-labelledby="ch">
+  <h2 id="ch">What you will not find in it</h2>
+  <p>No real brands, badges, money, official crests, number plates or people. Everyone and every shop here is invented, and anyone can do any job in your story. Some things, such as the rondavel and the marimba, come from communities in South Africa and elsewhere in Africa. We made only the model and claim nothing in the tradition behind it. If something should not be here, <a href="{{repo}}/issues" data-issues>tell us</a>.</p>
+</section>
+</main>
+
+<footer>
+  <p>Made in South Africa by <a href="https://capyscorporation.co.za">Capys Corporation</a>. No cookies, no trackers. GitHub hosts this page and sees visits like any web host.</p>
+  <p><a href="lib/three-LICENSE.txt">three.js licence</a> <a href="archivo-OFL.txt">Archivo font licence</a></p>
+</footer>
+
+<dialog id="look" aria-labelledby="lookname">
+  <div class="look__stage" id="stage">
+    <img id="lookpic" alt="">
+    <canvas id="view" tabindex="0" role="application" aria-label="3D model. Arrow keys turn it, plus and minus bring it closer or further."></canvas>
+    <p class="look__wait" id="wait" role="status"></p>
+  </div>
+  <div class="look__say">
+    <h2 id="lookname" tabindex="-1" autofocus></h2>
+    <p id="lookfacts"></p>
+    <div class="poses" id="poses" role="group" aria-label="Movement" hidden></div>
+    <p class="look__get"><a class="main" id="glb" download></a><a class="plain" id="zip" download></a></p>
+    <p class="small">GLB opens in Blender, Godot and on web pages. The zip has FBX and OBJ for Unity and others, and a flat drawing. <a href="#licence" data-shut>Name us</a> when you use it.</p>
+  </div>
+  <div class="look__walk"><button id="back" class="plain">Previous</button><button id="next" class="plain">Next</button></div>
+  <button class="shut" id="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+"""Fruit, vegetables and more to eat and drink. Ordinary sizes from general knowledge."""
+
+FACTS = {
+    "food_tomatoes_crate_a": dict(title="Crate of tomatoes", size=(0.454, 0.214, 0.314), kind="small", front=None, look=(30, 22), most=5000),
+    "food_oranges_bag_a": dict(title="Bag of oranges", size=(0.306, 0.273, 0.172), kind="small", front=None, look=(30, 22), most=4600),
+    "food_bananas_a": dict(title="Bananas", size=(0.313, 0.136, 0.227), kind="small", front=None, look=(40, 24)),
+    "food_cabbages_a": dict(title="Cabbages", size=(0.432, 0.152, 0.416), kind="small", front=None, look=(30, 22), most=4700),
+    "food_spinach_a": dict(title="Bunch of spinach", size=(0.187, 0.301, 0.191), kind="small", front=None, look=(30, 14), most=3350),
+    "food_butternuts_a": dict(title="Butternuts", size=(0.240, 0.116, 0.237), kind="small", front=None, look=(30, 22)),
+    "food_pumpkin_a": dict(title="Pumpkin", size=(0.288, 0.222, 0.296), kind="small", front=None, look=(30, 24)),
+    "food_carrots_a": dict(title="Bunch of carrots", size=(0.222, 0.067, 0.333), kind="small", front=None, look=(30, 34), side="raised", most=5000),
+    "food_potatoes_sack_a": dict(title="Sack of potatoes", size=(0.405, 0.496, 0.235), kind="small", front=None, look=(30, 20), most=3700),
+    "food_onions_a": dict(title="Onions", size=(0.174, 0.150, 0.164), kind="small", front=None, look=(30, 22)),
+    "food_avocados_a": dict(title="Avocados", size=(0.172, 0.075, 0.131), kind="small", front=None, look=(20, 34)),
+    "food_fruit_bowl_a": dict(title="Fruit bowl", size=(0.300, 0.176, 0.288), kind="small", front=None, look=(-34, 26), most=4500),
+    "food_mangoes_a": dict(title="Mangoes", size=(0.204, 0.078, 0.223), kind="small", front=None, look=(30, 28), most=2800),
+    "food_eggs_tray_a": dict(title="Tray of eggs", size=(0.300, 0.069, 0.300), kind="small", front=None, look=(30, 34), side="raised", most=5000),
+    "food_milk_a": dict(title="Milk and a glass", size=(0.210, 0.218, 0.088), kind="small", front=None, look=(20, 18)),
+    "food_fish_chips_a": dict(title="Fish and chips", size=(0.300, 0.067, 0.210), kind="small", front=None, look=(24, 38), side="raised", most=3600),
+    "food_flat_chicken_a": dict(title="Flat chicken from the braai", size=(0.400, 0.080, 0.260), kind="small", front=None, look=(24, 42), side="raised", most=3500),
+    "food_coffee_togo_a": dict(title="Coffee and a muffin", size=(0.177, 0.117, 0.084), kind="small", front=None, look=(24, 20)),
+    "food_soft_serve_a": dict(title="Soft serve", size=(0.077, 0.191, 0.076), kind="small", front=None, look=(24, 14)),
+    "food_popcorn_a": dict(title="Popcorn", size=(0.135, 0.192, 0.137), kind="small", front=None, look=(30, 22), most=4400),
+    "food_atchar_jars_a": dict(title="Jars of atchar", size=(0.222, 0.130, 0.107), kind="small", front=None, look=(14, 16), most=4600),
+    "food_dumpling_stew_a": dict(title="Dumpling and bean stew", size=(0.250, 0.085, 0.250), kind="small", front=None, look=(24, 36), most=3400),
+}

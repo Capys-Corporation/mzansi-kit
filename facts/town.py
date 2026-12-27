@@ -1,0 +1,26 @@
+"""Public buildings and big things of a town, a farm and the coast. Our own shapes; the rails lie 1.067 m apart, the Cape gauge."""
+
+FACTS = {
+    "town_clinic_a": dict(title="Clinic", size=(12.60, 4.49, 13.11), kind="house", front=None, look=(36, 16)),
+    "town_hall_community_a": dict(title="Community hall", size=(11.22, 6.82, 15.00), kind="house", front=None, look=(36, 16), most=6000),
+    "town_library_a": dict(title="Library", size=(12.00, 5.48, 8.60), kind="house", front=None, look=(36, 16)),
+    "home_flats_a": dict(title="Block of flats", size=(19.10, 13.80, 9.60), kind="house", front=None, look=(34, 12), most=7000),
+    "town_petrol_canopy_a": dict(title="Petrol station canopy", size=(15.40, 6.00, 8.60), kind="house", front=None, look=(36, 10), most=4200),
+    "farm_barn_a": dict(title="Barn", size=(9.32, 6.83, 13.00), kind="house", front=None, look=(34, 14), most=7000),
+    "farm_silo_a": dict(title="Silos", size=(12.26, 11.30, 4.93), kind="house", front=None, look=(30, 10), most=6000),
+    "farm_greenhouse_a": dict(title="Greenhouse tunnel", size=(5.07, 2.64, 9.88), kind="house", front=None, look=(34, 18), most=9650),
+    "farm_chicken_coop_a": dict(title="Chicken coop", size=(3.93, 1.97, 2.36), kind="house", front=None, look=(30, 20)),
+    "town_lighthouse_a": dict(title="Lighthouse", size=(6.60, 20.10, 7.70), kind="house", front=None, look=(30, 8)),
+    "town_water_tower_a": dict(title="Water tower", size=(9.56, 19.76, 9.56), kind="house", front=None, look=(30, 6)),
+    "town_cell_mast_a": dict(title="Cell mast", size=(3.23, 25.36, 1.85), kind="house", front=None, look=(30, 8), most=5700),
+    "town_wind_turbine_a": dict(title="Wind turbine", size=(24.16, 44.63, 5.46), kind="house", front=None, look=(30, 6)),
+    "town_footbridge_a": dict(title="Footbridge", size=(2.60, 2.34, 14.00), kind="house", front=None, look=(52, 18), side="left"),
+    "town_station_platform_a": dict(title="Station platform", size=(24.04, 4.62, 5.26), kind="house", front=None, look=(30, 16)),
+    "road_rail_straight_a": dict(title="Railway, straight", size=(3.40, 0.430, 8.02), kind="furniture", front=None, look=(34, 26), side="top"),
+    "road_rail_curve_a": dict(title="Railway, curve", size=(5.20, 0.430, 8.36), kind="furniture", front=None, look=(20, 34), side="top"),
+    "road_rail_crossing_a": dict(title="Level crossing", size=(8.00, 3.39, 9.51), kind="furniture", front=None, look=(34, 22), side="top"),
+    "town_jetty_a": dict(title="Jetty", size=(2.40, 2.00, 12.07), kind="house", front=None, look=(46, 20), side="left", most=4300),
+    "town_beach_huts_a": dict(title="Beach huts", size=(8.84, 3.22, 3.30), kind="house", front=None, look=(28, 14)),
+    "town_lifeguard_tower_a": dict(title="Lifeguard tower", size=(3.22, 6.43, 4.65), kind="house", front=None, look=(34, 14)),
+    "town_gazebo_park_a": dict(title="Park gazebo", size=(4.99, 5.76, 5.75), kind="house", front=None, look=(24, 14)),
+}

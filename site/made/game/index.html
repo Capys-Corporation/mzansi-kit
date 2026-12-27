@@ -1,0 +1,83 @@
+<!doctype html><html lang="en-ZA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../../pictures/icon.png"><title>Taxi hop</title>
+<style>@font-face{font-family:Archivo;src:url(../../archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+html,body{margin:0;height:100%;overflow:hidden;background:#9ec7eb;font:800 clamp(18px,2.4vmax,44px)/1 Archivo,system-ui,sans-serif;color:#faf4e8;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}.hud{position:fixed;top:2.4vmin;left:2.4vmin;right:2.4vmin;display:flex;justify-content:space-between;pointer-events:none}
+.hud p{margin:0;background:#201e26d9;border-radius:.6em;padding:.55em .8em;display:flex;gap:.45em;align-items:center;font-variant-numeric:tabular-nums;transform-origin:20% 50%}svg{width:1.1em;height:1.1em}
+#say{position:fixed;left:0;right:0;bottom:7vh;text-align:center;text-shadow:0 2px 0 #201e2688;font-size:.8em;pointer-events:none}</style>
+<canvas id="c" aria-label="A minibus taxi on a street. Arrow keys steer, space jumps."></canvas>
+<div class="hud"><p id="p"><svg viewBox="0 0 24 24"><path d="M12 6c1-3 2-4 4-4l-1 4" fill="#4f8a3c"/><ellipse cx="12" cy="14" rx="10" ry="8" fill="#c9d1c6"/><path d="M12 6c-3 2-3 14 0 16M12 6c3 2 3 14 0 16" stroke="#98a596" fill="none" stroke-width="1.4"/></svg><span id="n">0</span></p><p><span id="m">0</span> m</p></div>
+<p id="say">Arrow keys steer. Space jumps.</p>
+<a href="../../#made" style="position:fixed;z-index:9;left:2.4vmin;bottom:2.4vmin;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#201e26d9;color:#faf4e8;font:700 16px/1 Archivo,system-ui,sans-serif;text-decoration:none;text-shadow:none">Back</a>
+<script type="module">
+// Taxi hop: a small endless driving game made with mzansi-kit. Steer round the potholes, jump over the cow, pick up the pumpkins.
+import { THREE, stage, model, slab, run } from '../stage.js';
+const st = stage(document.getElementById('c'), { fov: 46, reach: 34, soft: 4096 }), { scene, eye } = st, $ = (i) => document.getElementById(i);
+const q = new URLSearchParams(location.search), film = q.has('film'), LONG = 36, SPEED = 15, FALL = 24, LEAP = 10.5;
+scene.fog = new THREE.Fog('#f0d3a8', 70, 230);
+const veld = slab(scene, '#c9a878', 0.0), parts = [], keys = new Set(); let taxi, wheels = [], wheelR = 0.33;
+const me = { x: 0, y: 9, z: -1.62, vy: 0, vz: 0, tilt: 0, squash: 0, slow: 0, got: 0, spin: 0, fly: false };
+const rnd = (n) => { let s = (n * 7919 + 13) % 2147483647; return () => (s = (s * 48271) % 2147483647) / 2147483647; };
+async function part(i) {                                      // 36 metres of street; the same number always gives the same piece
+  const g = new THREE.Group(), r = rnd(i + 3), hits = [], jobs = []; g.position.x = i * LONG;
+  const put = (n, x, z, turn = 0, y = 0.15, size = 1) => { const j = model(n).then((o) => { o.position.set(x, y, z); o.rotation.y = turn * Math.PI / 180; o.scale.setScalar(size); g.add(o); return o; }); jobs.push(j); return j; };
+  for (let k = 0; k < 3; k++) put('road_tile_straight_a', 6 + 12 * k, 0, 0, 0);
+  const row = ['home_terrace_flat_a', 'home_terrace_flat_b', 'home_terrace_flat_c'];
+  for (let k = 0; k < 4; k++) { put(row[(k + i + 9) % 3], 4.5 + 9 * k, -11.2); if (k % 2) put('nature_palm_a', 9 * k, -7.2, 90 * k); }
+  put('shop_spaza_house_a', 7 + 3 * r(), 11.4, 180); put(r() < 0.6 ? 'shop_salon_container_a' : 'nature_marula_a', 20 + 3 * r(), 11, 180); put('nature_jacaranda_a', 31, 11 + 2 * r(), 60); put('nature_aloe_a', 15, 7.6, 40);
+  const add = (n, x, z, turn, kind, wide, high) => put(n, x, z, turn, 0.02).then((o) => hits.push({ o, kind, x: i * LONG + x, z, wide, high }));
+  const pumpkins = (x, z, n, arc = 0, gap = 1.6) => { for (let k = 0; k < n; k++) { const u = n > 1 ? k / (n - 1) : 0; put('food_pumpkin_a', x + gap * k, z, 40 * k, 0.55 + arc * 4 * u * (1 - u), 2.6).then((o) => hits.push({ o, kind: 'pumpkin', x: i * LONG + x + gap * k, z, y: 0.55 + arc * 4 * u * (1 - u), wide: 1.5, high: 1.4 })); } };
+  if (i >= 0) {
+    const plan = i === 0 ? 0 : 1 + Math.floor(r() * 3), a = r() < 0.5 ? -1.62 : 1.62;
+    if (plan === 0) { pumpkins(13, -1.62, 3); add('road_pothole_a', 22.5, -1.5, 30, 'hole', 1.5, 0.3); for (let k = 0; k < 3; k++) add('road_cone_a', 23 + k, -0.2 + 0.35 * k - 1.2, 0, 'cone', 0.9, 0.7); pumpkins(20, 1.62, 5); }
+    if (plan === 1 || i === 1) { add('animal_cow_nguni_a', 13, 1.5, 90, 'cow', 1.7, 1.55); pumpkins(9, 1.62, 6, 2.1); add('road_barrier_a', 31, 1.6, 90, 'cone', 1.5, 1.0); }
+    else if (plan === 2) { add('road_pothole_a', 9, a, 70, 'hole', 1.5, 0.3); pumpkins(16, -a, 5); add('road_cone_a', 28, a, 0, 'cone', 0.9, 0.7); }
+    else if (plan === 3) { for (let k = 0; k < 4; k++) add('road_cone_a', 8 + 2 * k, 0, 0, 'cone', 0.8, 0.7); pumpkins(20, a, 5, 1.6); add('road_pothole_a', 23.5, a, 10, 'hole', 1.5, 0.3); }
+  }
+  scene.add(g); await Promise.all(jobs); return { i, g, hits };
+}
+const wanted = new Set();
+async function street() {                                     // keeps five pieces ahead and drops what lies behind
+  const now = Math.floor(me.x / LONG), jobs = [];
+  for (let i = now - 1; i < now + 5; i++) if (!wanted.has(i)) { wanted.add(i); jobs.push(part(i).then((p) => parts.push(p))); }
+  for (let k = parts.length - 1; k >= 0; k--) if (parts[k].i < now - 1) { scene.remove(parts[k].g); wanted.delete(parts[k].i); parts.splice(k, 1); }
+  await Promise.all(jobs);
+}
+async function start() {
+  taxi = await model('veh_taxi_minibus_a'); taxi.rotation.order = 'YZX'; scene.add(taxi);
+  taxi.traverse((o) => { if (/wheel_/.test(o.name)) wheels.push(o); }); await street();
+}
+addEventListener('keydown', (e) => { keys.add(e.key); if (e.key === ' ') leap(); $('say').hidden = true; }); addEventListener('keyup', (e) => keys.delete(e.key));
+let down = null; addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; $('say').hidden = true; }); addEventListener('pointerup', () => { down = null; keys.delete('ArrowLeft'); keys.delete('ArrowRight'); });
+addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down[0], dy = e.clientY - down[1]; if (dy < -40) { leap(); down[1] = e.clientY; } keys.delete('ArrowLeft'); keys.delete('ArrowRight'); if (dx < -20) keys.add('ArrowLeft'); if (dx > 20) keys.add('ArrowRight'); });
+function leap(v = LEAP) { if (me.y <= 0.021) { me.vy = v; me.fly = true; } }
+if (film) $('say').hidden = true;
+let time = 0;
+const DRIVE = (t) => {                                        // in the film: the keys somebody presses, second by second
+  keys.clear(); if (t > 1.02 && t < 1.42) keys.add('ArrowRight'); if (t > 2.86 && !me.did) { me.did = true; leap(27); }
+};
+function step(dt) {
+  time += dt; if (film) DRIVE(time);
+  const steer = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0), speed = SPEED * (1 - me.slow);
+  me.slow = Math.max(0, me.slow - dt * 0.7); me.x += speed * dt; me.vz += (steer * 9 - me.vz) * Math.min(1, dt * 9); me.z = Math.max(-1.75, Math.min(1.75, me.z + me.vz * dt));
+  me.vy -= FALL * dt; me.y += me.vy * dt;
+  if (me.y < 0.02) { if (me.vy < -4) me.hit = time; me.y = 0.02; me.vy = 0; me.fly = false; }
+  const s = me.hit ? 0.24 * Math.exp(-6 * (time - me.hit)) * Math.cos(19 * (time - me.hit)) : 0;
+  for (const p of parts) for (const h of p.hits) {
+    if (h.gone) { h.gone += dt; h.o.position.y += 9 * dt; h.o.rotation.y += 14 * dt; h.o.scale.multiplyScalar(Math.max(0.01, 1 - 5 * dt)); if (h.gone > 1.4) h.o.visible = false; continue; }
+    if (h.kind === 'pumpkin') h.o.rotation.y += 2.4 * dt;
+    if (Math.abs(h.x - me.x) < 2.4 && Math.abs(h.z - me.z) < h.wide && (h.kind === 'pumpkin' ? Math.abs(h.y - me.y - 0.5) < 1.9 : me.y < h.high)) {
+      h.gone = 0.01; if (h.kind === 'pumpkin') { me.got++; me.pop = time; } else { me.slow = 0.55; me.vy = 4; if (h.kind === 'hole') h.gone = 0; h.kind = h.kind === 'hole' ? 'past' : h.kind; if (h.kind === 'past') h.wide = -1; }
+    }
+  }
+  taxi.position.set(me.x, me.y, me.z);
+  taxi.rotation.set(-Math.max(-0.45, Math.min(0.55, me.y > 0.05 ? me.vy * 0.034 : 0)), Math.PI / 2 - me.vz * 0.05, me.vz * 0.02, 'YXZ'); taxi.scale.set(1 + s * 0.5, 1 - s, 1 + s * 0.4);
+  for (const w of wheels) w.rotation.x += speed * dt / wheelR;
+  const tall = st.tall, back = tall ? 11.5 : 9.2, up = tall ? 6.4 : 4.7, y = Math.min(me.y, 3) * 0.35;
+  eye.position.set(me.x - back, up + y, me.z * 0.45 + 0.9); eye.lookAt(me.x + (tall ? 7 : 8), tall ? 1.6 + y : 1.0 + y, me.z * 0.55);
+  if (me.hit) eye.position.y += 0.10 * Math.exp(-9 * (time - me.hit)) * Math.sin(50 * (time - me.hit));
+  veld.position.x = me.x; st.shine(me.x + 16, 0, 0);
+  $('n').textContent = me.got; $('m').textContent = Math.round(me.x); $('p').style.transform = `scale(${1 + 0.18 * Math.exp(-9 * (time - (me.pop ?? -9)))})`;
+  if (!film) street(); st.draw();
+}
+window.game = me; run(step, start());
+</script></html>

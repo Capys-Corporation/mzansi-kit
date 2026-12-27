@@ -1,0 +1,76 @@
+# Makes the downloads of a version, or puts the website online. Started by hand only.
+# Both are built from one file, build-<version>.tar.xz: the finished, checked models, drawings and small pictures. It lies in a draft
+# release called build-<version>, which only the makers see. To make the models themselves from nothing, see make.sh.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, for example 1.0.0
+        required: true
+      what:
+        description: What to make
+        type: choice
+        options: [downloads, website]
+        required: true
+      sha256:
+        description: Checksum the big download must have (downloads only)
+
+permissions:
+  contents: write
+
+concurrency: publish
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+      WANT: ${{ inputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Get the finished models
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "build-$VERSION" --pattern "build-$VERSION.tar.xz" --dir .
+          tar xJf "build-$VERSION.tar.xz" && rm "build-$VERSION.tar.xz" && mv "build-$VERSION" out
+      - name: Make the downloads
+        if: inputs.what == 'downloads'
+        run: |
+          python release.py --out out --version "$VERSION"
+          python site/build.py --from out --to page --thumbs out/thumbs --version "$VERSION" --packs packs
+          echo "$WANT  packs/mzansi-kit-$VERSION.zip" | sha256sum -c
+          cmp "packs/mzansi-kit-$VERSION.zip" "$(ls out/*.zip)"
+          (cd packs && sha256sum *.zip | tee ../SHA256SUMS.txt)
+          gh release upload "v$VERSION" packs/*.zip SHA256SUMS.txt
+      - name: Make the website
+        if: inputs.what == 'website'
+        run: |
+          python site/build.py --from out --to page --thumbs out/thumbs --version "$VERSION" --packs packs
+          python street/build.py --glb out/models/glb --png out/drawings/png --to page/build
+          du -sm page
+      - uses: actions/upload-pages-artifact@v5
+        if: inputs.what == 'website'
+        with:
+          path: page
+
+  website:
+    needs: build
+    if: inputs.what == 'website'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

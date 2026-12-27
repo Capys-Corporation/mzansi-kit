@@ -1,0 +1,41 @@
+<!doctype html><html lang="en-ZA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../../pictures/icon.png"><title>How many legs?</title>
+<style>@font-face{font-family:Archivo;src:url(../../archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+html,body{margin:0;height:100%;background:#faf4e8;color:#201e26;font:800 16px/1.1 Archivo,system-ui,sans-serif;overflow:hidden}
+main{height:100%;display:grid;grid-template-rows:auto 1fr auto auto;padding:3vmin 5vmin 4vmin;box-sizing:border-box;gap:2.2vmin;--u:min(1vw,1.6vh);font-size:calc(var(--u)*3)}
+h1{margin:0;text-align:center;font-size:calc(var(--u)*4.4);letter-spacing:-.02em}.pic{position:relative;border-radius:calc(var(--u)*2);overflow:hidden;min-height:0;background:#e3c08c}canvas{position:absolute;inset:0;width:100%;height:100%}
+#sum{position:relative;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;text-align:center;font-size:calc(var(--u)*6);color:#20766a;min-height:1.15em}#sum i{font-style:normal;color:#c8322f}#sum u{position:absolute;right:0;top:0;text-decoration:none;color:#c8322f}
+#ask{display:flex;justify-content:center;gap:calc(var(--u)*2)}button{font:inherit;color:#201e26;min-width:3.2em;padding:.42em .8em;border:0;border-radius:.45em;background:#f6b234;box-shadow:0 .16em 0 #b97a12;cursor:pointer}button:active,button.in{transform:translateY(.12em);box-shadow:0 .04em 0 #b97a12}button.yes{background:#20766a;color:#faf4e8;box-shadow:0 .16em 0 #124b43}button.no{opacity:.35}
+@media (orientation:portrait){main{--u:1.55vw;padding:9vh 5vw 8vh;gap:2.6vh}h1{font-size:calc(var(--u)*6)}#sum{min-height:2.4em;align-content:start}#sum u{position:static;grid-column:1/-1;justify-self:center}}</style>
+<main><h1>How many legs?</h1><div class="pic"><canvas id="c" aria-label="Three things to count the legs of"></canvas></div><div id="sum" aria-live="polite"></div><div id="ask"></div></main>
+<a href="../../#made" style="position:fixed;z-index:9;left:12px;top:12px;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#201e26d9;color:#faf4e8;font:700 16px/1 Archivo,system-ui,sans-serif;text-decoration:none;text-shadow:none">Back</a>
+<script type="module">
+// How many legs? A counting lesson made with mzansi-kit: three things drop on the table, the child adds up and taps the answer.
+import { stage, model, slab, run, spring } from '../stage.js';
+const film = new URLSearchParams(location.search).has('film'), $ = (i) => document.getElementById(i);
+const st = stage($('c'), { fov: 16, sky: null, reach: 7 }), { scene, eye } = st; slab(scene, '#e3c08c');
+const ALL = [['animal_chicken_a', 2, 2.5, 62], ['animal_goat_a', 4, 1.45, 66], ['yard_chair_white_a', 4, 1.6, 24], ['animal_tortoise_a', 4, 3.6, 60], ['people_gogo_a', 2, 1.0, 10], ['animal_cow_nguni_a', 4, 0.95, 60]];
+let now = [], time = 0, born = 0, won = 0, total = 0, turn = 0;
+async function ask(three) {
+  for (const n of now) scene.remove(n.o);
+  now = []; won = 0; total = three.reduce((a, t) => a + t[1], 0); $('sum').innerHTML = three.map(() => '<b></b>').join('<i></i>') + '<u></u>';
+  const got = await Promise.all(three.map((t) => model(t[0]))); got.forEach((o, i) => { o.userData = { size: three[i][2], turn: three[i][3] * Math.PI / 180 }; o.position.set(0, 99, 0); if (o.play) o.play('idle'); scene.add(o); now.push({ o, legs: three[i][1], at: 0.18 + 0.42 * i }); });
+  const near = [total - 2, total, total + 2]; $('ask').innerHTML = ''; near.forEach((v) => { const b = document.createElement('button'); b.textContent = v; b.onclick = () => tap(b, v); $('ask').append(b); }); born = time;
+}
+function tap(b, v) {
+  if (won) return;
+  if (v !== total) { b.className = 'no'; return; }
+  b.className = 'yes'; won = time; if (!film) setTimeout(() => { turn++; ask([0, 1, 2].map((i) => ALL[(turn * 2 + i * (1 + turn % 2)) % ALL.length])); }, 2200);
+}
+function step(dt) {
+  time += dt; const t = time - born, tall = st.tall, wide = tall ? 1.45 : 2.5;
+  now.forEach((n, i) => {
+    const d = t - n.at, k = d > 0 ? 1 - 0.34 * Math.exp(-7 * d) * Math.cos(20 * d) : 1.08, j = won ? time - won - 0.10 * i : -1, hop = j > 0 && j < 0.9 ? Math.abs(Math.sin(j * Math.PI / 0.45)) * (j < 0.45 ? 0.95 : 0.4) : 0, s = n.o.userData.size;
+    n.o.position.set((i - 1) * wide, d > 0 ? hop : Math.min(30, 16 * d * d), 0); n.o.rotation.y = n.o.userData.turn + (hop && j < 0.45 ? j / 0.45 * 6.283 : 0); n.o.scale.set(s * k ** -0.5, s * k, s * k ** -0.5); if (n.o.mixer) n.o.mixer.update(dt);
+    const e = $('sum').children[i * 2]; e.textContent = d > 0.10 ? n.legs : ''; if (i) $('sum').children[i * 2 - 1].textContent = d > 0.10 ? '+' : ''; e.style.transform = `scale(${1 + spring(d - 0.10, 0.5, 9, 14)})`; e.style.display = 'inline-block';
+  });
+  const u = $('sum').querySelector('u'); u.textContent = won ? '= ' + total : now.length && t > now[2]?.at + 0.25 ? '= ?' : ''; u.style.transform = `scale(${1 + (won ? spring(time - won, 0.4, 8, 14) : 0)})`;
+  const c = $('c'), far = Math.max(1, (tall ? 0.95 : 2.35) * c.clientHeight / c.clientWidth); eye.position.set(0, tall ? 0.95 + 6.65 * far : 0.86 + 3.04 * far, (tall ? 18.5 : 10.4) * far); eye.lookAt(0, tall ? 0.95 : 0.86, 0); st.draw();
+}
+window.lesson = { press: (v) => [...$('ask').children].forEach((b) => +b.textContent === v && b.classList.add('in')), tap: (v) => [...$('ask').children].find((b) => +b.textContent === v).click() };
+run(step, ask([ALL[0], ALL[1], ALL[2]]));
+</script></html>

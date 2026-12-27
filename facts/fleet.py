@@ -1,0 +1,26 @@
+"""More vehicles: ordinary outside sizes from general knowledge, none measured from a real make."""
+
+FACTS = {
+    "veh_truck_box_a": dict(title="Delivery truck", size=(2.66, 3.10, 6.59), kind="vehicle", front=None, look=(42, 14), side="left", most=5200),
+    "veh_truck_tipper_a": dict(title="Tipper truck with sand", size=(2.66, 2.50, 6.61), kind="vehicle", front=None, look=(42, 18), side="left", most=7200),
+    "veh_truck_mixer_a": dict(title="Concrete mixer truck", size=(2.66, 3.37, 7.39), kind="vehicle", front=None, look=(42, 14), side="left", most=7300),
+    "veh_truck_refuse_a": dict(title="Refuse truck", size=(2.66, 3.32, 7.15), kind="vehicle", front=None, look=(140, 14), side="left", most=7500),
+    "veh_fire_engine_a": dict(title="Fire engine", size=(2.66, 2.86, 6.68), kind="vehicle", front=None, look=(42, 14), side="left", most=7500),
+    "veh_ambulance_a": dict(title="Ambulance", size=(2.48, 2.55, 5.61), kind="vehicle", front=None, look=(42, 14), side="left"),
+    "veh_van_panel_a": dict(title="Panel van", size=(2.48, 2.57, 5.61), kind="vehicle", front=None, look=(42, 16), side="left"),
+    "veh_food_truck_a": dict(title="Food truck", size=(2.76, 3.00, 5.34), kind="vehicle", front=None, look=(46, 14), side="left", most=6000),
+    "veh_bus_school_a": dict(title="School bus", size=(2.76, 3.08, 8.36), kind="vehicle", front=None, look=(42, 14), side="left", most=6300),
+    "veh_car_sedan_a": dict(title="Sedan", size=(2.08, 1.48, 4.71), kind="vehicle", front=None, look=(42, 16), side="left"),
+    "veh_digger_loader_a": dict(title="Digger loader", size=(2.28, 3.32, 6.66), kind="vehicle", front=None, look=(42, 14), side="left"),
+    "veh_forklift_a": dict(title="Forklift with a pallet", size=(1.10, 2.16, 3.36), kind="vehicle", front=None, look=(48, 18), side="left"),
+    "veh_caravan_a": dict(title="Caravan", size=(2.59, 2.68, 5.46), kind="vehicle", front=None, look=(46, 14), side="left"),
+    "veh_scooter_a": dict(title="Scooter", size=(0.660, 1.27, 1.95), kind="vehicle", front=None, look=(50, 14), side="left"),
+    "veh_quad_bike_a": dict(title="Quad bike", size=(1.17, 1.09, 1.81), kind="vehicle", front=None, look=(42, 20), side="left", most=6200),
+    "veh_boat_rowing_a": dict(title="Rowing boat", size=(2.06, 0.720, 3.78), kind="vehicle", front=None, look=(46, 26), side="left", least=626),
+    "veh_boat_trailer_a": dict(title="Ski-boat on a trailer", size=(2.22, 2.68, 6.46), kind="vehicle", front=None, look=(46, 16), side="left", most=5400),
+    "veh_boat_fishing_a": dict(title="Fishing boat", size=(3.68, 6.80, 9.70), kind="vehicle", front=None, look=(50, 12), side="left"),
+    "veh_train_engine_a": dict(title="Electric locomotive", size=(2.89, 4.70, 14.48), kind="vehicle", front=None, look=(46, 12), side="left", most=8600),
+    "veh_train_coach_a": dict(title="Commuter train coach", size=(2.89, 3.95, 17.80), kind="vehicle", front=None, look=(46, 12), side="left", most=7500),
+    "veh_plane_small_a": dict(title="Small aeroplane", size=(11.17, 2.83, 7.87), kind="vehicle", front=None, look=(40, 18), side="left", most=6400),
+    "veh_helicopter_a": dict(title="Helicopter", size=(8.66, 2.93, 10.03), kind="vehicle", front=None, look=(40, 14), side="left", most=5600),
+}

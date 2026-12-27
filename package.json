@@ -1,0 +1,7 @@
+{
+  "name": "mzansi-kit",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "description": "Everyday South Africa as free models and drawings. Only the checker needs this.",
+  "dependencies": { "gltf-validator": "2.0.0-dev.3.10" }
+}
