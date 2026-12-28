@@ -154,21 +154,35 @@ def fridge_drinks():
     """An upright cold cabinet with a glass door, lit inside; the way it is built at the back is there too."""
     t = cm("shop_fridge_drinks_a", 45, .35)
     X, Z = 34, 29
-    t.add(m.move(pocket(-X, X, 8, 196, -31, Z, [(-29, 29, 27, 163, 50, "sign_white")], "sign_white"), 0, 0, 0))
+    # Paint the service panels directly into the two sides of the cabinet.
+    cabinet = pocket(-X, X, 8, 196, -31, Z, [(-29, 29, 27, 163, 50, "sign_white")], "sign_white")
+    for s in (-1, 1):
+        side = next(f for f in cabinet if all(x == s * X for x, y, z in f.pts))
+        cabinet.remove(side)
+        vents = [("galv", [m.rect(-27, 12, 18, 40)])]
+        vents += [("charcoal", [m.rect(-23, y, 14, y + 2)]) for y in range(16, 38, 4)]
+        for tri, sw in m.paint_triangles(m.rect(-31, 8, Z, 196), "sign_white", vents):
+            cabinet.append(m.Face([(s * X, y, z) for z, y in tri[::-s]], sw, 0, "main", False, side.part))
+    t.add(cabinet)
     t.add(m.box(-X + 1.5, X - 1.5, 2.6, 8.4, -29, Z - 3, "charcoal"))
     for x in (-27, 27):
         for z in (-24, 20):
-            t.add(m.tube((x, 0, z), (x, 3, z), 2.4, "black", segments=8))
+            t.add(m.tube((x, 0, z), (x, 3, z), 2.4, "black", segments=6, exact=True))
     # the lit board on top: blank, with a plain wave
     wave = [(-31.5, 171.5)] + [(-31.5 + 63 * i / 12, 176.5 + 2.6 * math.sin(i * math.tau / 12)) for i in range(13)] + [(31.5, 171.5)]
     t.add(m.prism(m.rect(-32.6, 169, 32.6, 194), Z - .5, Z + 5, "charcoal", bevel=.9), m.prism(m.rect(-31.6, 170.4, 31.6, 192.6), Z + 4, Z + 7.1, "lamp_white", paint_hi=dict(regions=[("teal", [wave])]), tone=.1))
-    for i in range(6):                                        # the breathing grille at the foot
-        t.add(m.box(-29, 29, 10.4 + 2.5 * i, 11.8 + 2.5 * i, Z - .4, Z + 2.2, "galv_dark"))
-    for s in (-1, 1):                                         # light strips
+    # Split grille below the door.
+    t.add(m.box(-31, 31, 9, 25, Z - 1, Z + 2.5, "charcoal"))
+    for i in range(6):
+        t.add(m.box(-29, 29, 10.4 + 2.5 * i, 11.8 + 2.5 * i, Z + 1, Z + 4.6, "galv_dark"))
+    for x in (-15, 15):
+        t.add(m.box(x - 1, x + 1, 9, 25, Z + 2, Z + 5, "charcoal"))
+    for s in (-1, 1):
         t.add(m.box(*sorted((s * 29.2, s * 26.6)), 29, 161, Z - 5.5, Z - 3, "lamp_white", tone=.2))
     rows = (27, 57, 84, 111, 137)
     for y in rows[1:]:
-        t.add(m.box(-29.2, 29.2, y - 1.2, y, -21.2, Z - 7, "galv"), m.box(-26.4, 26.4, y - 3.0, y + .7, Z - 7.2, Z - 4.8, "sky"))
+        t.add(m.box(-29.2, 29.2, y - 1.2, y, -21.2, Z - 7, "galv"), m.prism(m.rect(-26.4, y - 3, 26.4, y + .7), Z - 7.2, Z - 4.8, "teal",
+                      paint_hi=dict(regions=[("cream", [m.rect(x - 4, y - 2.4, x + 4, y)]) for x in (-14, 14)])))
     rnd = random.Random(5)
     kinds = (("bottle", 4.7, 27.5, (("glass", "sign_white", "teal"), ("glass", "sign_white", "teal"), ("glass", "sign_white", "teal"), ("peach", "maroon", "sign_white"), ("peach", "maroon", "sign_white"))),
              ("bottle", 4.1, 23, (("pink", "sign_white", "jac"), ("pink", "sign_white", "jac"), ("pink", "sign_white", "jac"), ("yellow", "teal", "teal"), ("yellow", "teal", "teal"), ("yellow", "teal", "teal"))),
@@ -179,13 +193,19 @@ def fridge_drinks():
         n = len(row)
         for i, look in enumerate(row):
             x = -26.3 + r + (52.6 - 2 * r) * i / (n - 1)
-            t.add((bottle if what == "bottle" else can)(x, y - .1, Z - 13 + rnd.uniform(-.5, .5), r, h, *look))
-            if what == "can":
-                t.add(can(x + .3, y + h - .15, Z - 13, r, h, *look) if h * 2 < 25 else [])
+            z = Z - 13 + rnd.uniform(-.5, .5)
+            if what == "bottle":
+                t.add(bottle(x, y - .1, z, r, h, *look))
+            else:
+                sw, band = look
+                t.add(m.lathe([(0, 0), (r, 0), (r, 5), (r, 8), (r, 12), (.88 * r, h), (0, h)], 8, sw,
+                              at=(x, y - .1, z), exact=True, colours=["galv", sw, band, sw, "galv"]))
     # the door, hinged on the right
     door = m.frame(-28.4, 28.4, 27.6, 162.4, Z + .6, Z + 4.6, 4.2, "charcoal")
     door += glass(m.box(-28.8, 28.8, 27.2, 162.8, Z + 1.8, Z + 3.0, "glass"))
     door += m.path_tube([(-30.6, 74, Z + 4.2), (-30.6, 76, Z + 8.8), (-30.6, 118, Z + 8.8), (-30.6, 120, Z + 4.2)], 1.1, "galv", sides=7, up=(1, 0, 0))
+    for y in (76, 118):
+        door += m.box(-32, -29, y - 2, y + 2, Z + 3, Z + 8, "galv")
     t.part("door", (32.6, 0, Z), door)
     for y in (24.5, 165.5):
         t.add(m.box(29.5, 33.5, y - 1.2, y + 1.2, Z - .5, Z + 4, "galv_dark"))
@@ -199,7 +219,7 @@ def fridge_drinks():
         x = -22 + 8.8 * i
         t.add(m.bar((x, 64, -32.2), (x, 176, -32.2), .5, "charcoal"))
     t.add(m.box(-28, 28, 11, 42, -32.4, -30.6, "charcoal"))
-    motor = m.lathe([(0, -9.5), (6, -8), (8.6, -3), (8.6, 3), (6, 8), (0, 9.5)], 14, "black")
+    motor = m.lathe([(0, -9.5), (6, -8), (8.6, -3), (8.6, 3), (6, 8), (0, 9.5)], 12, "black", exact=True)
     for f in motor:
         f.pts = [(p[0], p[1], p[2] * .5) for p in f.pts]
     t.add(m.move(motor, 10, 24, -32.4), m.box(-22, -9, 15, 27, -34.6, -31.6, "galv", bevel=.6))

@@ -206,12 +206,14 @@ def printer():
     for i, (y0, y1) in enumerate(((9, 24), (25.6, 40.6), (42.2, 57))):
         t.add(m.box(-28, 28, y0, y1, 25, 28, "galv", bevel=.7), m.box(-9, 9, y1 - 5, y1 - 2.4, 27, 29.4, "charcoal", bevel=.5), m.box(22, 24, y0 + 3, y1 - 6, 27, 28.8, "lamp_green" if i else "sky"))
     # the hollow where the pages land
-    t.add(m.box(-30, -24, 75, 93, -28, 25, "sign_white"), m.box(-25, 30, 75, 93, -28, -20, "sign_white"), m.box(-24.4, 28, 75.4, 77, -21, 24, "charcoal"), m.prism([(-20, 76.6), (22, 76.6), (22, 78.4), (-20, 81.4)], -20, 24, "charcoal", axis="x"))
-    for i, a in enumerate((0, 3, -2)):
-        p = slab(m.rect(-10.5, -15, 10.5, 15), 0, .7, "sign_white")
-        t.add(m.move(m.rotate(m.rotate(p, "y", 90 + a), "z", -4.1), 2, 79.5 + .6 * i, 4))
+    t.add(m.box(-29.5, -24, 75, 93, -27.5, 25, "sign_white"), m.box(-24, 29.5, 75, 93, -27.5, -20, "sign_white"), m.box(-24.4, 28, 75.4, 77, -21, 24, "charcoal"), m.prism([(-20, 76.6), (22, 76.6), (22, 78.4), (-20, 81.4)], -20, 24, "charcoal", axis="x"))
+    pages = slab(m.rect(-15, -10.5, 15, 10.5), 0, .65, "sign_white")
+    t.add(m.move(m.rotate(pages, "x", 4.1), 2, 79.4, 6))
     t.add(m.box(-31, 31, 92, 100, -29, 27, "sign_white", bevel=1.2), m.box(-26, 24, 99, 101, -22, 21, "charcoal"), m.box(-23.4, 21.4, 100, 101.9, -19.4, 18.4, "sky"))
-    page = slab(m.rect(-15, -10.5, 15, 10.5), 0, .6, "sign_white")
+    # The original on the glass, with a picture and short lines of print.
+    ink = [("sky", [m.rect(-12, -7, -2, 6)]),
+           ("galv_dark", [m.rect(0, j, 12 if j < 4 else 8, j + .7) for j in range(-7, 7, 3)])]
+    page = m.prism(m.rect(-15, -10.5, 15, 10.5), 0, .5, "sign_white", axis="y", paint_hi=dict(regions=ink))
     t.add(m.move(page, -5, 101.7, 5))
     # the panel: a small screen, keys, a green button
     p = m.box(-17, 13, 0, 2.6, -7, 7, "charcoal", bevel=.7) + m.box(-15, -2, 2, 3.6, -5, 5, "sky") + m.box(-13.8, -9, 3, 4.6, -3.4, 3.4, "sign_white") + m.box(6.8, 11, 2, 4, 1.4, 5, "lamp_green", bevel=.5)
@@ -219,12 +221,34 @@ def printer():
     t.add(m.move(m.rotate(p, "x", 28), 12, 96, 31), m.box(2, 22, 91.4, 95.6, 24, 32, "charcoal", bevel=.6))
     # the side tray, folded out, with paper on it
     side_ = m.box(0, 30, 0, 1.6, -15, 15, "galv", bevel=.4) + m.box(2, 27, 1.2, 2.4, -10.5, 10.5, "sign_white") + pair(m.box(-.6, .6, 0, 1, -1, 1, "galv"))
+    for z in (-11.6, 11.6):
+        side_ += m.box(1, 16, 1, 4, z - .85, z + .85, "galv_dark", bevel=.35)
+    t.add(m.box(29, 32, 10, 58, -24, 22, "galv", bevel=.8),
+          m.box(29, 33, 59, 66, -17, 17, "charcoal", bevel=1))
+    for i in range(6):
+        t.add(m.box(31, 33.6, 16 + 3 * i, 17.4 + 3 * i, -18, 4, "charcoal"))
+    for z in (-13, 13):
+        t.add(m.tube((32, 48, z), (44, 70, z), .9, "galv_dark", segments=6))
     t.add(m.move(m.rotate(side_, "z", 26), 28.6, 62, 0))
     lid = m.box(-30.4, 30.4, 0, 6, 0, 52, "sign_white", bevel=1.4) + m.box(-26, 24, -1.2, .4, 5, 47, "white") + m.box(-28, -2, 5, 11.4, 4, 48, "sign_white", bevel=1.6) + m.box(4, 28, 5.4, 7.6, 8, 44, "galv", bevel=.6) + m.move(m.rotate(m.box(-1, 26, 0, 1.4, -14, 14, "galv", bevel=.4), "z", 16), -1, 9.4, 26)
+    # The feed throat, side fences and a small stack move with the lid.
+    lid += m.box(-3.6, -1, 6, 10.8, 13, 39, "charcoal")
+    stack = m.box(-1, 22, 1, 2.3, -10.5, 10.5, "white")
+    for z in (-11.4, 11.4):
+        stack += m.prism([(0, 1), (15, 1), (12, 4), (0, 4)], z - .75, z + .75, "galv_dark")
+    lid += m.move(m.rotate(stack, "z", 16), -1, 9.4, 26)
     t.part("lid", (0, 101, -27), m.move(m.rotate(lid, "x", -14), 0, 101.4, -27))
     t.add(pair(m.box(16, 24, 98, 104, -30.6, -26, "charcoal", bevel=.6)))
     # behind: a plate with slots, the cable
     t.add(m.box(-24, 24, 12, 54, -30, -27, "galv", bevel=.5), *[m.box(-18, 6, 36 + 4 * i, 38 + 4 * i, -31.4, -29.4, "charcoal") for i in range(4)], m.path_tube(soft([(16, 20, -29), (16, 18, -32), (17, 6, -32.4), (14, .9, -31), (2, .9, -30), (-8, .9, -31)], 3), .8, "black", sides=5))
+    # Service door, catch and a second row of vents behind the fuser.
+    t.add(m.box(-26, 26, 63, 90, -30.2, -27, "galv", bevel=.9),
+          m.box(-8, 8, 82, 86, -32, -29, "charcoal", bevel=.6),
+          m.box(-14, 14, 64, 70, 26, 29, "charcoal", bevel=.8))
+    for i in range(9):
+        t.add(m.box(-20 + i * 5, -18 + i * 5, 67, 76, -32, -29, "charcoal"))
+    for i in range(4):
+        t.add(m.box(-32, -29, 63 + i * 3, 64.5 + i * 3, -18, 10, "galv_dark"))
     return metres(t)
 
 

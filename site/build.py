@@ -1,9 +1,10 @@
 """Put the website for the models together: plain files for GitHub Pages, or for any other web host.
 
-    python site/build.py --from <finished build> --to <folder> [--thumbs folder] [--release address/] [--packs folder] [--skip names]
+    python site/build.py --from <finished build> --to <folder> [--thumbs folder] [--release address/] [--packs folder] [--films folder] [--skip names]
 
 `--from` holds models/, drawings/, previews/raw and stats.json. `--packs` also makes the big downloads (one zip for every kind of
 model and one with everything); they belong with a version on GitHub, not on the page itself.
+`--films` holds the films named in page.json (mp4, too big for the project itself); without it the page is made without films.
 """
 import json
 import os
@@ -25,14 +26,16 @@ PAGE = ("index.html", "style.css", "app.js", "find.js", "viewer.js", "light.js",
 SHARED = ("archivo.woff2", "archivo-OFL.txt")                    # these and lib/ are the street page's own
 SHORT = dict(people="People", homes="Homes", parts="Building parts", walls="Walls and gates", shops="Shops", town="Town and farm", works="Mine and harbour", care="Clinic and rescue",
              vehicles="Vehicles", street="Street and yard", road="Roads and signs", food="Food", household="Household", school="School", sport="Sport", celebrations="Celebrations",
-             animals="Animals", plants="Plants and land")
+             animals="Animals", plants="Plants and land", marks="Marks for adverts")
 HUE = dict(people=75, homes=20, parts=45, walls=100, shops=60, town=125, works=255, care=195, vehicles=235, street=175, road=265, food=35, household=300, school=215, sport=145,
-           celebrations=340, animals=85, plants=135)
+           celebrations=340, animals=85, plants=135, marks=5)
 FIRST = ["veh_taxi_minibus_a", "people_gogo_a", "shop_spaza_house_a", "food_bunnychow_a", "animal_elephant_a", "nature_jacaranda_a", "party_marimba_a", "home_rondavel_thatch_a", "yard_braai_halfdrum_a",
          "people_taxi_driver_a", "animal_hadeda_a", "veh_bakkie_loaded_a", "food_koeksister_a", "street_robot_a", "nature_protea_king_a", "home_terrace_flat_b", "animal_penguin_a", "sport_wirecar_a",
          "shop_salon_container_a", "people_nurse_a", "food_potjie_a", "nature_baobab_a", "veh_tuktuk_a", "animal_cow_nguni_a"]
 # other words people may type; the first part is found in a title or a file name
 WORDS = {
+    "phone": "mobile cellphone smartphone", "laptop": "computer notebook", "gear_tv_": "television screen", "monitor": "computer screen", "mark_": "icon symbol sign advert", "tick": "check yes done", "cross_a": "no wrong x", "pin_a": "map location", "bubble": "speech chat talk message",
+    "vacuum": "hoover", "decks_dj": "turntables music", "mower": "grass cutter", "phone_public": "call box telephone",
     "taxi": "kombi van minivan public transport commuter", "bakkie": "pickup pick-up truck ute", "robot": "traffic light stoplight signal", "spaza": "tuckshop corner store convenience shop kiosk",
     "braai": "barbecue bbq grill", "veh_": "vehicle transport", "veh_car": "automobile", "takkies": "sneakers trainers shoes", "mealie": "corn maize", "hadeda": "bird", "koppie": "hill rock", "gogo": "grandmother granny old woman",
     "grandfather": "old man grandpa mkhulu", "stoep": "porch veranda", "jacaranda": "purple tree", "rondavel": "hut round house thatched", "boerewors": "sausage", "biltong": "dried meat jerky", "potjie": "pot stew cast iron",
@@ -97,10 +100,27 @@ def many(out, names, top):
     return files + [(NOTE.encode(), top + "/LICENCE.txt"), (os.path.join(ROOT, "LICENSE-CC-BY.txt"), top + "/LICENSE-CC-BY.txt")]
 
 
+def films(book, folder, to):
+    """The films of page.json onto the page. Without a folder the page has none; a film that is missing or too big stops the work."""
+    if not folder:
+        if book.pop("films", None):
+            print("NO FILMS on this page: say where they are with --films")
+        return
+    os.makedirs(os.path.join(to, "films"), exist_ok=True)
+    for film in book.get("films", []):
+        for key, most in (("file", 25e6), ("small", 9.5e6), ("poster", 3e5), ("words", 1e5)):                    # words only for a film that has none in its picture
+            if key not in film and key == "words":
+                continue
+            source = os.path.join(folder if key in ("file", "small") else os.path.join(HERE, "films"), os.path.basename(film[key]))
+            if not 0 < os.path.getsize(source) <= most:
+                raise SystemExit("%s is empty or larger than %d MB" % (source, most / 1e6))
+            shutil.copy(source, os.path.join(to, film[key]))
+
+
 def main(argv):
     get = lambda flag, usual=None: argv[argv.index(flag) + 1] if flag in argv else usual
     out, to = os.path.abspath(get("--from", os.path.join(ROOT, "out"))), os.path.abspath(get("--to", os.path.join(ROOT, "out", "site")))
-    thumbs, packs, version = get("--thumbs"), get("--packs"), get("--version", "1.0.0")
+    thumbs, packs, version = get("--thumbs"), get("--packs"), get("--version", "1.1.0")
     skip = set(filter(None, get("--skip", "").split(",")))
     names = [n for n in FACTS if n not in skip]
     stats = json.load(open(os.path.join(out, "stats.json")))
@@ -161,6 +181,7 @@ def main(argv):
     extra = os.path.join(HERE, "page.json")                        # the street's things, a film, examples
     book = dict(repo=REPO, release=get("--release", REPO + "/releases/download/v%s/" % version), all=whole, groups=groups, first=[n for n in FIRST if n in where], models=models,
                 **(json.load(open(extra, encoding="utf-8")) if os.path.exists(extra) else dict(street={})))
+    films(book, get("--films"), to)
     known = set(names)
     book["street"]["strip"] = [n for n in book["street"].get("strip", []) if n in known]
     with open(old, "w", encoding="utf-8", newline="\n") as f:

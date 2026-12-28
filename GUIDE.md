@@ -218,7 +218,7 @@ This is the full guide: every file name, size and rule. The short version is the
 
 ### Shops and stalls
 
-![Shops and stalls: 36 things, each with its name](docs/sheet_shops.jpg)
+![Shops and stalls: 55 things, each with its name](docs/sheet_shops.jpg)
 
 <details><summary>File names</summary>
 
@@ -226,6 +226,16 @@ This is the full guide: every file name, size and rule. The short version is the
 |---|---|
 | Container spaza | `shop_spaza_container_a` |
 | Hair salon | `shop_salon_container_a` |
+| Bakery display | `shop_display_bakery_a` |
+| Nail bar table | `shop_table_nails_a` |
+| Magazine rack | `shop_rack_magazines_a` |
+| Stand with sunglasses | `shop_stand_glasses_a` |
+| Slush machine | `shop_machine_slush_a` |
+| Popcorn machine | `shop_machine_popcorn_a` |
+| Pizza oven | `shop_oven_pizza_a` |
+| Chip fryer | `shop_fryer_chips_a` |
+| Fish counter on ice | `shop_counter_fish_a` |
+| Shop safe | `shop_safe_a` |
 | Stocked shelf | `shop_shelf_stocked_a` |
 | Empty shelf | `shop_shelf_empty_a` |
 | Drinks fridge | `shop_fridge_drinks_a` |
@@ -248,8 +258,13 @@ This is the full guide: every file name, size and rule. The short version is the
 | Barber chair and mirror | `shop_barber_chair_a` |
 | Tailor's sewing table | `shop_sewing_table_a` |
 | Shopping trolley | `shop_trolley_shopping_a` |
+| Parcel | `shop_parcel_a` |
+| Two shopping bags | `shop_bag_shopping_a` |
 | Market stall | `shop_stall_market_a` |
 | Flower buckets | `shop_buckets_flowers_a` |
+| Lit menu board | `shop_board_menu_a` |
+| Pavement board, blank | `shop_board_pavement_a` |
+| Coffee cart | `shop_cart_coffee_a` |
 | Spaza shop | `shop_spaza_house_a` |
 | Fruit and veg stall | `shop_stall_fruit_a` |
 | Braai stall | `shop_stall_braai_a` |
@@ -260,23 +275,42 @@ This is the full guide: every file name, size and rule. The short version is the
 | Sweets table | `shop_table_sweets_a` |
 | Car wash | `shop_carwash_gazebo_a` |
 | Petrol pumps | `shop_petrol_pumps_a` |
+| Laundromat washers | `shop_washers_laundry_a` |
+| Tyre rack of a fitment shop | `shop_rack_tyres_a` |
+| Mechanic's workbench with a vice | `shop_workbench_a` |
+| Air compressor | `shop_compressor_a` |
 
 </details>
 
 ### Town and farm
 
-![Town and farm: 29 things, each with its name](docs/sheet_town.jpg)
+![Town and farm: 44 things, each with its name](docs/sheet_town.jpg)
 
 <details><summary>File names</summary>
 
 | Thing | File name |
 |---|---|
+| Loading ramp for livestock | `farm_ramp_loading_a` |
+| Hay feeder | `farm_feeder_hay_a` |
+| Milking stool and pail | `farm_stool_milking_a` |
+| Wool bales | `farm_bales_wool_a` |
+| Orchard ladder with a picking bag | `farm_ladder_orchard_a` |
+| Diesel tank on a stand | `farm_tank_diesel_a` |
+| Knapsack sprayer | `farm_sprayer_knapsack_a` |
+| Crates of grapes | `farm_crates_grapes_a` |
+| Centre pivot, one span | `farm_pivot_irrigation_a` |
+| Flat farm trailer | `farm_trailer_flat_a` |
 | Small hospital | `town_hospital_a` |
 | Water trough | `farm_trough_water_a` |
 | Hay bales | `farm_hay_bales_a` |
 | Ox plough | `farm_plough_a` |
 | Beehives | `farm_beehives_a` |
 | Farm gate | `farm_gate_a` |
+| Empty plinth with steps | `town_plinth_empty_a` |
+| Town clock on a post | `town_clock_post_a` |
+| Milk cans on a stand | `farm_milk_cans_a` |
+| Saddle on a rail | `farm_saddle_a` |
+| Hand pump over a borehole | `farm_pump_hand_a` |
 | Clinic | `town_clinic_a` |
 | Community hall | `town_hall_community_a` |
 | Library | `town_library_a` |
@@ -324,12 +358,17 @@ This is the full guide: every file name, size and rule. The short version is the
 
 ### Clinic, office and rescue
 
-![Clinic, office and rescue: 16 things, each with its name](docs/sheet_care.jpg)
+![Clinic, office and rescue: 30 things, each with its name](docs/sheet_care.jpg)
 
 <details><summary>File names</summary>
 
 | Thing | File name |
 |---|---|
+| Walking frame | `care_frame_walking_a` |
+| Baby incubator, empty | `care_incubator_a` |
+| X-ray light box | `care_box_light_a` |
+| Oxygen cylinder on a trolley | `care_cylinder_oxygen_a` |
+| Paper shredder | `office_shredder_a` |
 | Clinic reception desk | `care_desk_reception_a` |
 | Waiting room bench | `care_bench_waiting_a` |
 | Medicine shelves | `care_shelf_medicine_a` |
@@ -346,6 +385,15 @@ This is the full guide: every file name, size and rule. The short version is the
 | Fire hose reel | `rescue_hose_reel_a` |
 | Fire extinguisher | `rescue_extinguisher_a` |
 | Veld fire beaters in a rack | `rescue_beater_veld_a` |
+| Sheet of paper | `office_paper_a` |
+| Clipboard with a sheet | `office_clipboard_a` |
+| Envelope, open | `office_envelope_a` |
+| Wall calendar | `office_calendar_wall_a` |
+| Appointment book, open | `office_book_appointments_a` |
+| Folder with papers | `office_folder_a` |
+| Monitor with keyboard and mouse | `office_monitor_a` |
+| Dentist's chair | `care_chair_dentist_a` |
+| Hand-washing stand with a foot pedal | `care_stand_handwash_a` |
 
 </details>
 
@@ -412,12 +460,25 @@ This is the full guide: every file name, size and rule. The short version is the
 
 ### Street and yard
 
-![Street and yard: 60 things, each with its name](docs/sheet_street.jpg)
+![Street and yard: 83 things, each with its name](docs/sheet_street.jpg)
 
 <details><summary>File names</summary>
 
 | Thing | File name |
 |---|---|
+| Beans on a trellis | `yard_trellis_beans_a` |
+| Potting bench | `yard_bench_potting_a` |
+| Tyre swing on a frame | `yard_swing_tyre_a` |
+| Garden arch with roses | `yard_arch_roses_a` |
+| Picnic basket on a cloth | `yard_basket_picnic_a` |
+| Lawnmower with a grass bag | `yard_mower_a` |
+| Hammock on a stand | `yard_hammock_a` |
+| Compost heap in a slatted bin | `yard_compost_a` |
+| Wind chime on a hook | `yard_wind_chime_a` |
+| Watering can | `yard_watering_can_a` |
+| Birdbath | `yard_birdbath_a` |
+| Garden hose on a tap | `yard_hosepipe_a` |
+| Bird feeder on a pole | `yard_bird_feeder_a` |
 | Postbox | `street_postbox_a` |
 | Fire hydrant | `street_hydrant_a` |
 | Planter with flowers | `street_planter_a` |
@@ -445,6 +506,11 @@ This is the full guide: every file name, size and rule. The short version is the
 | Trampoline with a net | `yard_trampoline_a` |
 | Dog house | `yard_dog_house_a` |
 | Letterbox | `yard_letterbox_a` |
+| Public phone under a hood | `street_phone_public_a` |
+| Parking meter | `street_meter_parking_a` |
+| Old park lamp | `street_lamp_park_a` |
+| Drinking fountain | `street_fountain_drinking_a` |
+| Young tree in a guard | `street_tree_guard_a` |
 | Livestock pen of poles | `yard_pen_livestock_a` |
 | Skip | `street_skip_a` |
 | Bollard | `street_bollard_a` |
@@ -457,6 +523,8 @@ This is the full guide: every file name, size and rule. The short version is the
 | Public toilets | `street_toilet_block_a` |
 | Refuse bags | `street_bags_refuse_a` |
 | Solar street light | `street_light_solar_a` |
+| Big screen on a post | `street_screen_led_a` |
+| Fire pit with log seats | `yard_fire_pit_a` |
 | Robot | `street_robot_a` |
 | Stop sign | `street_sign_stop_a` |
 | Street light | `street_light_road_a` |
@@ -466,6 +534,9 @@ This is the full guide: every file name, size and rule. The short version is the
 | Bus stop shelter | `street_shelter_bus_a` |
 | Taxi rank shelter | `street_shelter_taxi_a` |
 | Rank queue rails | `street_rank_queue_a` |
+| Newspaper stand, blank | `street_stand_newspaper_a` |
+| Shoe-shine box | `street_box_shoeshine_a` |
+| Community notice board | `street_board_notice_a` |
 | Farm wind pump | `yard_windpump_steel_a` |
 | Solar geyser | `yard_geyser_solar_a` |
 | Prepaid electricity meter | `street_meter_prepaid_a` |
@@ -483,12 +554,15 @@ This is the full guide: every file name, size and rule. The short version is the
 
 ### Road signs and road
 
-![Road signs and road: 43 things, each with its name](docs/sheet_road.jpg)
+![Road signs and road: 46 things, each with its name](docs/sheet_road.jpg)
 
 <details><summary>File names</summary>
 
 | Thing | File name |
 |---|---|
+| Toll booth | `road_booth_toll_a` |
+| Arrow board on a trailer | `road_board_arrow_a` |
+| Speed camera on a pole | `road_camera_speed_a` |
 | Road: straight | `road_tile_straight_a` |
 | Road: corner | `road_tile_corner_a` |
 | Road: T-junction | `road_tile_tee_a` |
@@ -605,12 +679,22 @@ This is the full guide: every file name, size and rule. The short version is the
 
 ### Household things
 
-![Household things: 83 things, each with its name](docs/sheet_household.jpg)
+![Household things: 122 things, each with its name](docs/sheet_household.jpg)
 
 <details><summary>File names</summary>
 
 | Thing | File name |
 |---|---|
+| Blender | `gear_blender_a` |
+| Stand mixer | `gear_mixer_stand_a` |
+| Sandwich press | `gear_press_sandwich_a` |
+| Vacuum cleaner | `gear_vacuum_a` |
+| Kitchen scale with a bowl | `gear_scale_kitchen_a` |
+| Bathroom cabinet with a mirror | `gear_cabinet_bathroom_a` |
+| Rocking chair | `gear_chair_rocking_a` |
+| Bean bag | `gear_beanbag_a` |
+| Woven rug with a border | `gear_rug_woven_a` |
+| Pressure cooker | `gear_cooker_pressure_a` |
 | Paraffin stove | `gear_stove_paraffin_a` |
 | Paraffin lamp | `gear_lamp_paraffin_a` |
 | Two-plate stove with a pot | `gear_stove_twoplate_a` |
@@ -636,6 +720,25 @@ This is the full guide: every file name, size and rule. The short version is the
 | Fridge | `gear_fridge_a` |
 | Kitchen table and chairs | `gear_table_kitchen_a` |
 | Phone and charger | `gear_phone_charger_a` |
+| Clothes horse with washing | `gear_clothes_horse_a` |
+| Sewing box | `gear_sewing_box_a` |
+| Alarm clock | `gear_alarm_clock_a` |
+| Three framed pictures | `gear_picture_frames_a` |
+| Knife block | `gear_knife_block_a` |
+| Cheese grater | `gear_grater_a` |
+| Hand torch | `gear_torch_a` |
+| Basket of clothes pegs | `gear_pegs_basket_a` |
+| Dustpan and brush | `gear_dustpan_a` |
+| Wooden kist | `gear_kist_a` |
+| Tea flask with its cup | `gear_flask_tea_a` |
+| Rolling pin on a board | `gear_rolling_pin_a` |
+| Plunger | `gear_plunger_a` |
+| Feather duster | `gear_duster_feather_a` |
+| Laundry basket with washing | `gear_laundry_basket_a` |
+| Enamel teapot | `gear_teapot_enamel_a` |
+| Colander | `gear_colander_a` |
+| Bread bin | `gear_breadbin_a` |
+| Hot water bottle in a knitted cover | `gear_hot_bottle_a` |
 | Iron | `gear_iron_a` |
 | Kettle | `gear_kettle_a` |
 | Microwave | `gear_microwave_a` |
@@ -687,6 +790,7 @@ This is the full guide: every file name, size and rule. The short version is the
 | Curtains on a rod, open | `gear_curtains_a` |
 | Stack of plastic chairs | `gear_chairs_stacked_a` |
 | Imbawula fire drum | `gear_brazier_a` |
+| Bunch of keys | `gear_keys_a` |
 | Hospital bed | `gear_bed_hospital_a` |
 | Drip stand | `gear_drip_stand_a` |
 | Crutches | `gear_crutches_a` |
@@ -694,23 +798,42 @@ This is the full guide: every file name, size and rule. The short version is the
 | Clinic scale | `gear_scale_clinic_a` |
 | Examination couch | `gear_couch_exam_a` |
 | Wheelchair | `gear_wheelchair_a` |
+| Phone, standing upright | `gear_phone_upright_a` |
+| Phone on a small stand | `gear_phone_desk_a` |
+| Tablet on its cover | `gear_tablet_a` |
+| Open laptop | `gear_laptop_plain_a` |
+| Flat television on its feet | `gear_tv_flat_a` |
+| Hand holding a phone | `gear_hand_phone_a` |
+| Woven wire bowl | `gear_bowl_wire_a` |
+| Baby high chair | `gear_high_chair_a` |
+| Hat and coat stand | `gear_hat_stand_a` |
 
 </details>
 
 ### School
 
-![School: 20 things, each with its name](docs/sheet_school.jpg)
+![School: 31 things, each with its name](docs/sheet_school.jpg)
 
 <details><summary>File names</summary>
 
 | Thing | File name |
 |---|---|
+| Painting easel with pots | `school_easel_paint_a` |
+| Row of school lockers | `school_lockers_a` |
+| Projector on a trolley | `school_projector_a` |
+| Lectern with a microphone | `school_lectern_a` |
+| Trophy cabinet | `school_cabinet_trophies_a` |
+| School microscope | `school_microscope_a` |
+| Open lunch box | `school_lunchbox_a` |
+| School globe on a stand | `school_globe_a` |
+| Counting frame | `school_abacus_a` |
 | Science bench with a stool | `school_lab_bench_a` |
 | School meals table | `school_table_feeding_a` |
 | Slide | `school_slide_a` |
 | Seesaw | `school_seesaw_a` |
 | Merry-go-round | `school_merry_go_round_a` |
 | Sandpit | `school_sandpit_a` |
+| Exam paper and pencil | `school_paper_exam_a` |
 | Double school desk with bench | `school_desk_double_a` |
 | School desk and chair | `school_desk_single_a` |
 | Chalkboard | `school_chalkboard_a` |
@@ -725,17 +848,29 @@ This is the full guide: every file name, size and rule. The short version is the
 | Drinking taps | `school_taps_a` |
 | Climbing frame | `school_climbing_frame_a` |
 | Swings | `school_swings_a` |
+| Library book trolley | `school_trolley_books_a` |
 
 </details>
 
 ### Sport and games
 
-![Sport and games: 31 things, each with its name](docs/sheet_sport.jpg)
+![Sport and games: 42 things, each with its name](docs/sheet_sport.jpg)
 
 <details><summary>File names</summary>
 
 | Thing | File name |
 |---|---|
+| Dartboard on a stand | `sport_dartboard_a` |
+| Volleyball net and ball | `sport_net_volleyball_a` |
+| Boxing ring | `sport_ring_boxing_a` |
+| Treadmill | `sport_treadmill_a` |
+| Kick scooter | `sport_scooter_kick_a` |
+| Roller skates | `sport_skates_a` |
+| Yoga mats and a ball | `sport_mats_yoga_a` |
+| Canoe with a paddle | `sport_canoe_a` |
+| Fishing rod and tackle box | `sport_rod_fishing_a` |
+| Hockey sticks and ball | `sport_hockey_set_a` |
+| Golf bag with clubs | `sport_golf_bag_a` |
 | Wire car with a steering rod | `sport_wirecar_a` |
 | Three tins and a rag ball | `sport_threetins_a` |
 | Hopscotch in chalk | `sport_hopscotch_a` |
@@ -772,12 +907,15 @@ This is the full guide: every file name, size and rule. The short version is the
 
 ### Celebrations
 
-![Celebrations: 24 things, each with its name](docs/sheet_celebrations.jpg)
+![Celebrations: 29 things, each with its name](docs/sheet_celebrations.jpg)
 
 <details><summary>File names</summary>
 
 | Thing | File name |
 |---|---|
+| Saxophone on a stand | `party_saxophone_a` |
+| Violin with its bow | `party_violin_a` |
+| DJ decks | `party_decks_dj_a` |
 | Summer festive tree | `party_tree_summer_a` |
 | December lunch table | `party_table_december_a` |
 | Jumping castle | `party_jumping_castle_a` |
@@ -802,6 +940,8 @@ This is the full guide: every file name, size and rule. The short version is the
 | Microphone on a stand | `party_microphone_a` |
 | Concertina | `party_concertina_a` |
 | Shakers and a rain stick | `party_shakers_a` |
+| Stage screen on a frame | `party_screen_stage_a` |
+| Upright piano with a stool | `party_piano_a` |
 
 </details>
 
@@ -939,6 +1079,27 @@ This is the full guide: every file name, size and rule. The short version is the
 | Vygies in flower | `nature_vygie_a` |
 | Cycad | `nature_cycad_a` |
 | Camel thorn with a weavers' nest | `nature_camelthorn_nest_a` |
+
+</details>
+
+### Marks for adverts
+
+![Marks for adverts: 10 things, each with its name](docs/sheet_marks.jpg)
+
+<details><summary>File names</summary>
+
+| Thing | File name |
+|---|---|
+| Tick | `mark_tick_a` |
+| Cross | `mark_cross_a` |
+| Heart | `mark_heart_a` |
+| Star | `mark_star_a` |
+| Bell with a red dot | `mark_bell_a` |
+| Question mark | `mark_question_a` |
+| Speech bubble, empty | `mark_bubble_a` |
+| Thought bubble, empty | `mark_thought_a` |
+| Arrow | `mark_arrow_a` |
+| Place pin | `mark_pin_a` |
 
 </details>
 

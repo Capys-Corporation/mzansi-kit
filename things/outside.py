@@ -76,8 +76,26 @@ def _loop(x, y, r, w):
 
 def postbox():
     t = cm("street_postbox_a", 50, .3)
-    t.add(m.lathe([(0, 0), (22, 0), (22, 12), (19, 14), (19, 118), (0, 118)], 14, "red", colours=["charcoal", "charcoal", "charcoal", "red", "red"]), m.lathe([(0, 116), (23, 116), (23, 122), (16, 130), (0, 134)], 14, "red"))
-    t.add(m.box(-12, 12, 100, 104, 14, 20.4, "black"), m.box(-13, 13, 104, 107, 15, 23, "red", bevel=.8), m.box(-12, 12, 46, 80, 15, 20.6, "maroon", bevel=.8), m.box(-9, 9, 84, 95, 15, 20.4, "sign_white", bevel=.5), disc(8, 62, 19, 1.4, 2.4, "steel", "z", 10))
+    # Turn the cast foot, pillar, collars and domed cap as one.
+    profile = [(0, 0), (22, 0), (22, 4), (21, 5), (21, 14), (19, 16),
+               (19, 23), (20, 24), (20, 26), (19, 27), (19, 110),
+               (20, 111), (20, 114), (23, 115), (23, 118), (21, 119),
+               (20, 123), (16, 127), (10, 130), (4, 131), (3, 134), (0, 134)]
+    t.add(m.lathe(profile, 24, "red", colours=["charcoal"] * 5 + ["red"]))
+    # Recess the letter opening under a projecting rain hood.
+    t.add(m.box(-11.3, 11.3, 98.7, 104.3, 14, 19.8, "black"),
+          m.frame(-11, 11, 99, 104, 12, 22, 2.5, "maroon"),
+          m.prism([(13, 104.5), (25, 104.5), (25, 106), (14, 109)], -15.7, 15.7, "red", axis="x", bevel=.5),
+          m.box(-13, 13, 38, 81, 13, 19.8, "maroon", bevel=1),
+          m.box(-11, 11, 40, 79, 19, 22, "red", bevel=.9),
+          m.box(-9, 9, 84, 94, 15, 20.7, "sign_white", bevel=.5),
+          disc(7, 60, 21, 2.6, 2.6, "maroon", "z", 8),
+          disc(7, 60, 23, 1.4, 2, "steel", "z", 6))
+    for y in (46, 70):
+        t.add(m.tube((-12, y - 4, 21), (-12, y + 4, 21), 1.5, "maroon", segments=8),
+              m.box(-12, -5, y - 1.6, y + 1.6, 20, 24.2, "maroon"))
+    for i in range(12):
+        t.add(m.rotate(m.box(-1, 1, 5.5, 13, 19, 21.7, "charcoal"), "y", i * 30))
     return metres(t)
 
 
@@ -189,22 +207,37 @@ def vending():
         for i in range(6):
             sw, x = sws[(i * 3 + r) % 8], -37.5 + 11 * i
             if r % 2:                                         # tins, with a pale lid
-                t.add(m.lathe([(0, 0), (3.6, 0), (4, 1), (4, 12.6), (3.2, 14), (0, 14)], 12, sw, at=(x, y - .4, 22), exact=True, colours=["steel", sw, sw, sw, "sign_white"]))
+                t.add(m.lathe([(0, 0), (3.6, 0), (4, 1), (4, 12.6), (3.2, 14), (0, 14)], 10, sw, at=(x, y - .4, 22), exact=True, colours=["steel", sw, sw, sw, "sign_white"]))
             elif r == 0:                                      # bottles
-                t.add(m.lathe([(0, 0), (3.8, 0), (3.8, 10), (1.5, 14), (1.5, 17), (0, 17)], 12, sw, at=(x, y - .4, 22), exact=True, colours=[sw, sw, sw, "sign_white", "sign_white"]))
+                t.add(m.lathe([(0, 0), (3.8, 0), (3.8, 10), (1.5, 14), (1.5, 17), (0, 17)], 10, sw, at=(x, y - .4, 22), exact=True, colours=[sw, sw, sw, "sign_white", "sign_white"]))
             else:                                             # packets
-                t.add(m.box(x - 4.4, x + 4.4, y - .4, y + 15, 18.6, 25, sw, bevel=1.6))
-    t.add(m.box(-43, 23, 170.6, 174.4, 16, 34, "lamp_white"), m.box(-43.4, 23.4, 45.6, 174.4, 34, 35.4, "glass", mat="glass"))
+                # Sealed ends, full shoulders and a plain paper band.
+                packet = [(-4.5, 0), (4.5, 0), (3.9, 2), (4.8, 6), (4, 13), (4.5, 16),
+                          (-4.5, 16), (-4, 13), (-4.8, 7), (-3.9, 2)]
+                bands = [("cream", [m.rect(-3.7, 6, 3.7, 9)]), ("sand", [m.rect(-4, 14.6, 4, 15.4)])]
+                t.add(m.move(m.prism(packet, 18, 25, sw, paint_hi=dict(regions=bands)), x, y - .4, 0))
+        for i in range(6):
+            x = -37.5 + 11 * i
+            t.add(m.box(x - 2.6, x + 2.6, y - 2.3, y, 31.5, 33.1, "cream"))
+    t.add(m.box(-43, 23, 170.6, 174.4, 16, 34, "lamp_white"), m.box(-43.4, 23.4, 45.6, 174.4, 36, 37.2, "glass", mat="glass"))
     t.add(m.frame(-40.6, 20.6, 48.6, 171.4, 33, 40, 2.8, "charcoal"))
     # the flap you take it from, and the column with the little screen, the keys and the slots
     t.add(m.box(-36, 16, 14, 34, 35, 40, "charcoal", bevel=1), m.move(m.rotate(m.box(-32, 12, -13, 0, -1, 1, "black", bevel=.4), "x", -8), 0, 31, 40.6))
-    t.add(m.box(26, 45, 78, 160, 36, 40, "charcoal", bevel=1), m.box(28.6, 42.4, 142, 155, 38, 42, "lamp_green"), m.box(30, 41, 90, 94, 38, 42, "steel", bevel=.6), m.box(33, 38, 80, 86, 38, 42, "ochre", bevel=.6))
+    t.add(m.box(26, 45, 78, 160, 36, 40, "charcoal", bevel=1), m.prism(m.rect(28.6, 142, 42.4, 155), 38, 42, "black",
+          paint_hi=dict(regions=[("lamp_green", [m.rect(30, 150, 40, 152), m.rect(30, 146, 36, 148)])])), m.box(30, 41, 90, 94, 38, 42, "steel", bevel=.6), m.box(33, 38, 80, 86, 38, 42, "ochre", bevel=.6))
     for r in range(4):
         for i in range(3):
-            t.add(m.box(28.8 + 4.7 * i, 32.6 + 4.7 * i, 101 + 9 * r, 107.6 + 9 * r, 38, 42, "sign_white", bevel=.5))
+            t.add(m.box(28.8 + 4.7 * i, 32.6 + 4.7 * i, 101 + 9 * r, 107.6 + 9 * r, 38, 42, "sign_white"))
+    t.add(m.box(31, 40, 91, 93, 41, 44, "black"),
+          m.frame(-32, 12, 17, 31, 39, 44, 2, "galv_dark"))
+    for i in range(4):
+        t.add(m.box(23, 43, 14 + 4 * i, 16 + 4 * i, 37, 41, "navy"))
     # the back: a grille over the cooler, the closed top half, feet and the cable
     t.add(m.box(-38, 38, 100, 172, -44.4, -40, "navy", bevel=.8), m.box(-38, 38, 14, 88, -44.4, -40, "charcoal", bevel=.8), *[m.tube((-35, 20 + 6.2 * i, -44.8), (35, 20 + 6.2 * i, -44.8), 1.3, "steel", segments=6, exact=True) for i in range(11)])
     t.add(m.path_tube([(30, 92, -41), (30, 92, -46), (33, 60, -47), (34, 6, -47), (39, .9, -46)], .9, "black", sides=6))
+    for x in (-20, 20):
+        for i in range(5):
+            t.add(m.box(x - 13, x + 13, 134 + i * 5, 136 + i * 5, -47, -44, "charcoal"))
     return metres(t)
 
 
@@ -473,16 +506,33 @@ def fountain():
 def picnic():
     t = cm("street_picnic_table_a", 40, .5)
     for i in range(5):
-        t.add(m.box(-90, 90, 72, 76, -38 + 15.4 * i, -24 + 15.4 * i, "wood"))
+        z = -38 + 15.4 * i
+        bolts = [("galv_dark", [m.ngon(x + 4, z + 7, 1, 8)]) for x in (-62, 62)]
+        t.add(m.prism(m.rect(-90, z, 90, z + 14), 72, 76, "wood", axis="y", bevel=.55,
+                      tone=.04 * (i % 3 - 1), paint_hi=dict(regions=bolts)))
     for s in (-1, 1):
         for i in range(2):
             z = s * (62 + 15 * i)
-            t.add(m.box(-90, 90, 42, 46, z - 6.6, z + 6.6, "wood"))
+            t.add(m.box(-90, 90, 42, 46, z - 6.6, z + 6.6, "wood", bevel=.55, tone=.05 * i))
         for x in (-62, 62):
-            t.add(_beam((x, 0, s * 66), (x, 74, s * 22), 9, 5, "wood_dark"))
+            leg = [(s * z, y) for z, y in ((61, 0), (71, 0), (27, 73), (17, 73))]
+            t.add(m.prism(leg, x - 2.5, x + 2.5, "wood_dark", axis="x", bevel=.4))
     for x in (-62, 62):
         t.add(m.box(x - 7, x - 2, 34, 43, -84, 84, "wood_dark"), m.box(x + 2, x + 7, 63, 73, -37, 37, "wood_dark"))
-    t.add(m.lathe([(0, 76), (17, 76), (20, 82), (0, 79)], 14, "teal", at=(-20, 0, 0)), *[m.blob((-20 + 7 * math.cos(i * 2.1), 84, 7 * math.sin(i * 2.1)), (5.4, 5.4, 5.4), ("red", "orange", "lime")[i], subdiv=2, smooth=True) for i in range(3)])
+        # Knee braces run up from each seat bearer to the middle of the top.
+        t.add(_beam((x - 4, 41, 0), (.24 * x, 73, 0), 6, 5, "wood_dark"))
+        for side in (-1, 1):
+            for y, z, start, stop in ((39, 43, -8, -6), (68, 26, 6, 8)):
+                t.add(m.tube((x + start, y, side * z), (x + stop, y, side * z), 1.65, "steel", segments=6, exact=True))
+    # A rolled lip, with a little of the inside showing between the fruit.
+    t.add(m.lathe([(0, 75.6), (11, 75.6), (18, 80), (20, 84), (18.6, 84), (16, 81), (10, 78), (0, 78)],
+                  18, "teal", at=(-20, 0, 0), exact=True))
+    for i, sw in enumerate(("red", "orange", "lime", "red", "orange")):
+        x, z = -20 + 9.3 * math.cos(i * math.tau / 5), 9.3 * math.sin(i * math.tau / 5)
+        t.add(m.blob((x, 82.7, z), (5.7, 5, 5.7), sw, smooth=True))
+        if sw != "orange":
+            t.add(m.bar((x, 86, z), (x + 1, 89, z), .55, "wood_dark"))
+    t.add(m.blob((-20, 87, 0), (5.6, 5.2, 5.6), "lime", smooth=True))
     return metres(t)
 
 
@@ -560,21 +610,42 @@ def sandbag_wall():
 def jerrycan():
     t = cm("yard_jerrycans_a", 50, .3)
     for x, z, sw, a in ((-22, 0, "yellow", 6), (12, 4, "sky", -12), (44, -4, "sign_white", 20)):
-        g = m.box(-14, 14, 0, 32, -9, 9, sw, bevel=2.4) + m.box(-14, -4, 30, 38, -5, 5, sw, bevel=1.4) + m.lathe([(0, 36), (3.6, 36), (3.6, 42), (0, 42)], 10, "red", at=(-9, 0, 0)) + m.path_tube([(-6, 35, 0), (0, 39.4, 0), (9, 38.6, 0), (12, 30, 0)], 2, sw, sides=8, up=(0, 0, 1))
+        body = [(-14, 0), (14, 0), (14, 29), (10, 32), (-3, 33), (-6, 36), (-12, 36), (-14, 31)]
+        g = m.prism(body, -9, 9, sw, bevel=1.9)
+        g += m.path_tube([(-7, 34, 0), (-2, 39.5, 0), (9, 39.5, 0), (12, 29, 0)], 2.1, sw, sides=8, up=(0, 0, 1))
+        g += m.lathe([(0, 35), (3, 35), (3, 38), (3.9, 38), (3.9, 39), (3.6, 39.4),
+                      (3.6, 41.5), (3, 42), (0, 42)], 12, "red", at=(-9, 0, 0), exact=True, colours=[sw, sw, "red"])
+        # Pressed crosses on both broad faces and stacking rails at the foot.
+        cross = [(-10, 6), (-7, 6), (0, 13), (7, 6), (10, 6), (10, 9), (3, 16), (10, 23),
+                 (10, 26), (7, 26), (0, 19), (-7, 26), (-10, 26), (-10, 23), (-3, 16), (-10, 9)]
         for s in (-1, 1):
-            g += m.box(-9, 9, 7, 25, *sorted((s * 8.4, s * 10)), sw, bevel=.6)
+            g += m.prism(cross, *sorted((s * 8, s * 10)), sw, bevel=.42, tone=.075)
+            g += m.box(-12, 12, 2, 4, *sorted((s * 8, s * 9.8)), sw, tone=-.07)
         t.add(m.move(m.rotate(g, "y", a), x, 0, z))
     return metres(t)
 
 
 def water_trough():
     t = cm("farm_trough_water_a", 45, .4)
-    t.add(m.prism([(-34, 0), (34, 0), (40, 46), (-40, 46)], -100, 100, "concrete", axis="x"), m.prism([(-32, 45.4), (32, 45.4), (32, 46.6), (-32, 46.6)], -92, 92, "sky", axis="x"))
-    for z in (-37, 37):
-        t.add(m.box(-103, 103, 42, 52, z - 5, z + 5, "concrete", bevel=1))
-    for x in (-97, 97):
-        t.add(m.box(x - 5, x + 5, 42, 52, -40, 40, "concrete", bevel=1))
-    t.add(m.path_tube([(106, 0, 0), (106, 70, 0), (102, 76, 0), (86, 76, 0), (82, 70, 0)], 2.4, "galv", sides=9, up=(0, 0, 1)), m.box(104, 108, 76, 84, -1.4, 1.4, "blue"), m.box(99, 113, 84, 86.4, -1.6, 1.6, "blue"))
+    t.add(m.prism([(-34, 5), (34, 5), (40, 45), (-40, 45)], -100, 100, "concrete", axis="x", bevel=2))
+    for x in (-74, 74):
+        t.add(m.box(x - 12, x + 12, 0, 8, -39, 39, "concrete_dark", bevel=1.5))
+    # A single cast lip, with stiffening ribs following the rake of the sides.
+    lip = m.frame(-94, 94, -33, 33, -52, -42, 9, "concrete", tone=.08)
+    t.add(m.rotate(lip, "x", 90))
+    for x in (-74, 0, 74):
+        rib = m.prism([(32, 7), (36, 7), (42, 43), (37, 43)], x - 5, x + 5, "concrete", axis="x", bevel=1)
+        t.add(rib, m.rotate(m.copy(rib), "y", 180))
+    glints = [m.rect(x, z, x + w, z + 1.4) for x, z, w in [(-80, -20, 33), (-56, -15, 15), (-18, 16, 42), (14, 11, 18)]]
+    t.add(m.prism(m.rect(-95, -34, 95, 34), 43, 47.5, "sky", axis="y", paint_hi=dict(regions=[("glass", [g]) for g in glints])))
+    # The riser is strapped to the end. A handwheel works the valve.
+    t.add(m.path_tube([(106, 0, 0), (106, 72, 0), (82, 72, 0), (82, 65, 0)], 2.2, "galv", sides=8, up=(0, 0, 1)))
+    for y in (12, 36):
+        t.add(m.box(98, 108.8, y, y + 4, -6, 6, "galv_dark", bevel=.8))
+    t.add(m.lathe([(0, 65), (4, 66), (5, 71), (4, 76), (2, 78), (1.5, 86), (0, 86)], 12, "galv_dark", at=(106, 0, 0)),
+          _ring(106, 85, 0, 8, 1.4, "blue", "y", 16),
+          m.tube((98, 85, 0), (114, 85, 0), 1.1, "blue"), m.tube((106, 85, -8), (106, 85, 8), 1.1, "blue"),
+          m.lathe([(0, 66), (3, 66), (3, 61), (1.8, 61), (1.8, 64), (0, 64)], 10, "galv_dark", at=(82, 0, 0)))
     return metres(t)
 
 
@@ -633,35 +704,77 @@ def plough():
     t.add(share, m.box(-4, 1, 0, 6, -44, 22, "charcoal", bevel=1))
     for s in (-1, 1):
         t.add(m.path_tube([(s * 2, 32, -20), (s * 14, 56, -70), (s * 24, 82, -122), (s * 25, 86, -140)], 2.4, "wood", sides=8))
-    t.add(m.tube((-13, 54, -66), (13, 54, -66), 1.8, "steel", segments=8), m.lathe([(0, -3), (17, -3), (17, 3), (0, 3)], 14, "charcoal", at=(0, 17, 78), axis="x"), pair(m.box(4, 6, 14, 44, 74, 82, "red")), m.tube((-6.8, 17, 78), (6.8, 17, 78), 2, "steel", segments=8), _ring(0, 44, 96, 5, 1.4, "steel", "x", 12))
+        t.add(m.tube((s * .7, 5, -36), (s * 17, 64, -86), 1.4, "red"),
+              m.tube((s * 23.9, 81.6, -121), (s * 25.1, 86.2, -141), 3.3, "wood_dark", segments=10))
+    t.add(m.tube((-14, 54, -66), (14, 54, -66), 1.8, "steel", segments=8),
+          m.tube((-4, 34, -17), (4, 34, -17), 2.5, "charcoal", segments=8))
+    # Open iron depth wheel, fork, hub and draw eye.
+    t.add(m.lathe([(14, -3), (16.5, -3), (17, -2), (17, 2), (16.5, 3), (14, 3)],
+                  20, "charcoal", at=(0, 17, 78), axis="x", exact=True),
+          m.tube((-4.4, 17, 78), (4.4, 17, 78), 4, "steel", segments=10),
+          pair(m.prism([(73, 48), (83, 48), (82, 15), (78, 12), (74, 15)], 3.5, 6, "red", axis="x")),
+          m.tube((-7.5, 17, 78), (7.5, 17, 78), 2, "steel", segments=8),
+          _ring(0, 44, 95, 5, 1.4, "steel", "x", 12))
+    for i in range(8):
+        a = i * math.pi / 4
+        t.add(m.tube((0, 17 + 3 * math.sin(a), 78 + 3 * math.cos(a)),
+                     (0, 17 + 15 * math.sin(a), 78 + 15 * math.cos(a)), 1.2, "red", segments=4))
     return metres(t)
 
 
 def beehive():
     t = cm("farm_beehives_a", 45, .4)
     for x, z, sw in ((-40, 0, "sign_white"), (40, 10, "yellow")):
-        for k, h in ((0, 24), (1, 24), (2, 16)):
-            y = 24 + (0, 24, 48)[k]
-            t.add(m.box(x - 24, x + 24, y, y + h, z - 20, z + 20, sw if k != 1 else ("sky" if x < 0 else "orange"), bevel=.8), m.box(x - 8, x + 8, y + h * .5, y + h * .5 + 3.4, z + 18, z + 21.4, "wood_dark"), m.box(x - 8, x + 8, y + h * .5, y + h * .5 + 3.4, z - 21.4, z - 18, "wood_dark"))
-        t.add(m.box(x - 27, x + 27, 87, 93, z - 23, z + 23, "galv", bevel=1), m.box(x - 27, x + 27, 18, 24, z - 23, z + 30, "wood"), m.box(x - 14, x + 14, 24, 27, z + 19, z + 21.6, "black"))
-        for dx in (-22, 22):
-            for dz in (-18, 18):
-                t.add(m.box(x + dx - 3, x + dx + 3, 0, 19, z + dz - 3, z + dz + 3, "wood_dark"))
+        for y, h, colour in ((24, 24, sw), (48, 24, "sky" if x < 0 else "orange"), (72, 15, sw)):
+            # Shaded finger holds cut into the end grain.
+            mid = y + h * .55
+            grip = [(x + u, mid + v) for u, v in [(-9, 2), (9, 2), (7, -1), (4, -2), (-4, -2), (-7, -1)]]
+            paint = dict(regions=[("wood_dark", [grip])])
+            t.add(m.prism(m.rect(x - 24, y, x + 24, y + h), z - 20, z + 20, colour,
+                          bevel=.85, paint_hi=paint, paint_lo=paint, smooth=False))
+            for dx in (-24, 24):
+                t.add(m.box(x + dx - 1.5, x + dx + 1.5, mid, mid + 3, z - 10, z + 10, colour, tone=-.11))
+        t.add(m.box(x - 26, x + 26, 86, 90, z - 22, z + 22, "wood_dark"),
+              m.box(x - 27, x + 27, 89, 93, z - 23, z + 23, "galv", bevel=1),
+              m.box(x - 25, x + 25, 19, 24.3, z - 22, z + 21, "wood", bevel=.8),
+              m.box(x - 16, x + 16, 24, 27, z + 19, z + 21.5, "black"),
+              m.prism([(z + 19, 24.5), (z + 30, 23), (z + 30, 21), (z + 19, 22)], x - 19, x + 19, "wood", axis="x", tone=.15))
+        for dx in (-17, 17):
+            t.add(m.box(x + dx - 1, x + dx + 1, 92, 93.7, z - 21, z + 21, "galv", bevel=.4))
+        for dx in (-21, 21):
+            t.add(m.box(x + dx - 2, x + dx + 2, 10, 16, z - 15, z + 15, "wood_dark", tone=.12))
+            for dz in (-17, 17):
+                t.add(m.box(x + dx - 3, x + dx + 3, 0, 20, z + dz - 3, z + dz + 3, "wood_dark", bevel=.45))
     return metres(t)
 
 
 def farm_gate():
     t = cm("farm_gate_a", 40, .5)
     for x in (-160, 160):
-        t.add(m.tube((x, 0, 0), (x, 150, 0), 9, "bark", segments=10))
+        profile = [(0, 0), (9, 0), (9, 12), (9.6, 12), (9.6, 16), (9, 16),
+                   (9, 133), (9.6, 133), (9.6, 137), (9, 137), (9, 147), (7, 150), (0, 150)]
+        t.add(m.lathe(profile, 14, "bark", at=(x, 0, 0), exact=True, smooth=False,
+                      colours=["bark"] * 2 + ["galv_dark"] * 3 + ["bark"] + ["galv_dark"] * 3 + ["bark", "wood_dark", "wood"]))
     for y in (24, 48, 72, 96, 120):
         t.add(m.tube((-146, y, 0), (146, y, 0), 2.6, "galv", segments=8))
     for x in (-146, 146):
         t.add(m.tube((x, 22, 0), (x, 122, 0), 3, "galv", segments=8))
     t.add(m.tube((-146, 24, 0), (0, 120, 0), 2.2, "galv", segments=7), m.tube((0, 120, 0), (0, 24, 0), 2.2, "galv", segments=7))
-    for y in (34, 110):
-        t.add(m.tube((-160, y, 0), (-144, y, 0), 2.4, "steel", segments=7))
-    t.add(m.path_tube([(146, 96, 0), (152, 92, 8), (166, 94, 9), (170, 96, 0)], 1.2, "steel", sides=6), m.box(-30, 30, 74, 106, 2, 4.8, "sign_white", bevel=.6))
+    t.add(m.tube((0, 120, 0), (146, 24, 0), 2.2, "galv", segments=7))
+    # Strap hinges and two pintles on the left post.
+    for y in (24, 120):
+        t.add(m.tube((-159, y, 0), (-144, y, 0), 3, "steel", segments=8),
+              m.tube((-148, y - 7, 0), (-148, y + 7, 0), 3.8, "galv_dark", segments=8),
+              m.box(-146, -120, y - 4, y + 4, -3.3, 3.3, "galv_dark", bevel=.7))
+        for x in (-139, -125):
+            t.add(m.tube((x, y, -4.6), (x, y, 4.6), 1.6, "steel", segments=6, exact=True))
+    # A slide bolt runs through two guides and into the keeper.
+    for x in (121, 141, 156):
+        t.add(m.box(x - 3, x + 3, 91, 101, 0, 8, "galv_dark", bevel=.6))
+    t.add(m.path_tube([(113, 108, 5), (113, 96, 5), (161, 96, 5)], 1.9, "steel", sides=8, up=(0, 0, 1)))
+    t.add(m.box(-30, 30, 74, 106, 1, 4.8, "sign_white", bevel=.6))
+    for x in (-24, 24):
+        t.add(m.tube((x, 96, -3.6), (x, 96, 6), 1.5, "galv_dark", segments=6, exact=True))
     return metres(t)
 
 

@@ -7,6 +7,8 @@ li button{font:inherit;width:34px;height:34px;border-radius:10px;border:1.5px so
 #go{margin-top:auto;font:inherit;font-weight:800;font-size:21px;border:0;border-radius:16px;padding:17px;background:#20766a;color:#faf4e8}#go.in{transform:scale(.96)}#go.done{background:#f6b234;color:#201e26}body{height:auto;min-height:100%;overflow:auto}.pic{flex:none;height:min(47vh,calc(100vh - 385px));min-height:190px}section{flex:1 0 auto}</style>
 <div class="pic"><canvas id="c" aria-label="Gogo waves in front of the shop"></canvas></div>
 <section><h1>Corner shop</h1><p>Order now, fetch it when you like</p><ul><li><button aria-pressed="true">✓</button>Brown bread<b>Ready at 4</b></li><li><button aria-pressed="true">✓</button>Milk, 2 litres<b>Ready at 4</b></li><li><button aria-pressed="false">✓</button>Airtime<b>Now</b></li></ul><button id="go">Order</button></section>
+<p id="wait" role="status" style="position:fixed;z-index:8;left:50%;top:46%;transform:translate(-50%,-50%);margin:0;padding:14px 22px;border-radius:12px;background:#201e26d9;color:#faf4e8;font:700 18px/1.2 Archivo,system-ui,sans-serif;text-shadow:none;white-space:nowrap">Getting the models</p>
+<style>body[data-ready] #wait{display:none}</style>
 <a href="../../#made" style="position:fixed;z-index:9;left:12px;top:12px;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#201e26d9;color:#faf4e8;font:700 16px/1 Archivo,system-ui,sans-serif;text-decoration:none;text-shadow:none">Back</a>
 <script type="module">
 // Corner shop: a page of an app with a living picture on top, made with mzansi-kit. The order goes nowhere: it is an example.

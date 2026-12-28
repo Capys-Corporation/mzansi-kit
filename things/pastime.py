@@ -311,9 +311,10 @@ def pool_table():
     near = lambda c: any(math.hypot(abs(c[0]) - x, abs(c[2]) - z) < q + .05 for x, z, q in ((CX, CZ, CR), (MX, 0, MR)))
     def holed(poly, y0, y1, sw, **more):                      # where a pocket is cut out, the cut is black
         return m.recolour(m.prism(poly, y0, y1, sw, axis="y", **more), "black", lambda f, n, c: abs(n[1]) < .5 and near(c))
-    right = _arc(MX, 0, MR, -90, -270, 10) + _arc(CX, CZ, CR, -77.3, -192.7, 9)                             # the cloth, bitten at the pockets
+    # The cloth wraps just inside the rail lining, leaving a small lip.
+    right = _arc(MX, 0, MR - .3, -90, -270, 10) + _arc(CX, CZ, CR - .3, -77.3, -192.7, 9)
     left = [(-x, -z) for x, z in right]
-    low = [(CX + x, -CZ - z) for x, z in [(a - CX, b - CZ) for a, b in _arc(CX, CZ, CR, -192.7, -77.3, 9)]]
+    low = [(x, -z) for x, z in _arc(CX, CZ, CR - .3, -192.7, -77.3, 9)]
     cloth = low + right + [(-x, -z) for x, z in low] + left
     lines = [("sign_white", [m.rect(-59, 52.4, 59, 53)]), ("black", [m.ngon(0, -34, .8, 8)])]
     t.add(holed(cloth, 74.6, 82, "tank_green", paint_hi=dict(regions=lines)))
@@ -329,15 +330,31 @@ def pool_table():
         t.add(m.prism([(x, sz * z) for x, z in ((-48.6, 105.2), (48.6, 105.2), (44.8, 101.4), (-44.8, 101.4))], 81.7, 86.4, "tank_rib", axis="y"))
     for sx in (-1, 1):                                        # deep down the pocket: the dark bottom, and its bag under the table
         for x, z, q in ((CX, CZ, CR), (CX, -CZ, CR), (MX, 0, MR)):
-            t.add(m.lathe([(0, 73), (q + .3, 73), (q + .3, 77.2), (0, 77.2)], 15, "black", at=(sx * x, 0, z)))
-    t.add(m.box(-64, 64, 50, 75, -110, 110, "wood"), m.box(-60, 60, 44, 50.4, -106, 106, "wood_dark"))
+            t.add(m.lathe([(0, 73), (q + .7, 73), (q + .7, 77.2), (0, 77.2)], 8, "black", at=(sx * x, 0, z), exact=True))
+    t.add(m.box(-64, 64, 50, 75, -110, 96, "wood"), m.box(-60, 60, 44, 50.4, -106, 106, "wood_dark"))
+    for x in (-46, 46):
+        t.add(m.box(x - 18, x + 18, 50, 75, 96, 110, "wood"))
     for x in (-52, 52):
         for z in (-94, 94):
-            t.add(loft([[(x + a * w, y, z + b * w) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y, w in ((0, 6), (3, 7), (5, 5.6), (30, 9), (46, 9.4))], "wood_dark", smooth=False))
-    rows = [("yellow",), ("red", "blue"), ("purple", "black", "orange"), ("maroon", "tank_rib", "yellow", "red"), ("blue", "orange", "purple", "red", "maroon")]
+            t.add(m.lathe([(0, 0), (9, 0), (9, 4), (6, 6), (5, 12), (9, 28), (7, 34), (10, 38), (10, 46), (0, 46)],
+                          9, "wood_dark", at=(x, 0, z), exact=True, colours=["black", "wood_dark", "bread", "wood_dark"]))
+    # Ball return with a sloping sill, and brass corner guards.
+    t.add(m.frame(-28, 28, 54, 66, 95, 111, 4, "wood_dark"),
+          m.box(-28, 28, 54, 66, 95, 99, "black"),
+          m.prism([(98, 52), (116, 52), (116, 56), (98, 55)], -29, 29, "wood", axis="x"))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            corner = [(60, 117), (70, 117), (70, 106), (72, 106), (72, 117), (70, 119), (60, 119)]
+            t.add(m.prism([(sx * x, sz * z) for x, z in corner], 71, 87, "bread", axis="y"))
+    rows = [("yellow",), ("red", "blue"), ("purple", "black", "orange"), ("maroon", "tank_rib", "yellow", "red"), ("orange", "blue", "purple", "tank_rib", "maroon")]
     for i, row in enumerate(rows):
         for j, sw in enumerate(row):
-            t.add(m.blob(((j - (len(row) - 1) / 2) * 6, 84.9, -34 - 5.2 * i), (2.9, 2.9, 2.9), sw, subdiv=1, smooth=True))
+            centre = ((j - i / 2) * 6, 84.9, -34 - 5.2 * i)
+            if (i == 4 and j != 0) or (i, j) in ((1, 0), (3, 2), (2, 2)):
+                profile = [(2.9 * math.sin(k * math.pi / 6), -2.9 * math.cos(k * math.pi / 6)) for k in range(7)]
+                t.add(m.lathe(profile, 8, sw, at=centre, exact=True, colours=["white", "white", sw, sw, "white"]))
+            else:
+                t.add(m.blob(centre, (2.9, 2.9, 2.9), sw, subdiv=1, smooth=True))
     t.add(m.blob((4, 84.9, 54), (2.9, 2.9, 2.9), "sign_white", subdiv=1, smooth=True))
     cue = lambda q: m.add((8, 85.4, 62), m.mul((20, 6.6, 108), q))                                           # it lies over the rail
     t.add(m.tube(cue(0), cue(.62), .65, "bread", segments=8, r1=1.1), m.tube(cue(.61), cue(1), 1.1, "maroon", segments=8, r1=1.5), m.tube(cue(-.006), cue(.004), .66, "blue", segments=8))

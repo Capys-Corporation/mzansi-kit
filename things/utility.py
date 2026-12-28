@@ -190,23 +190,25 @@ def standpipe():
 
 # ---------------------------------------------------------------- bin and bench
 def bin_on_post():
-    t = m.Thing("street_bin_post_a", smooth_angle=45, ao_reach=0.2, ao_strength=0.28)
-    t.add(m.tube((0, 0.0, -0.215), (0, 1.22, -0.215), 0.038, "charcoal", segments=6))
-    t.add(m.tube((0, 0.0, -0.215), (0, 0.05, -0.215), 0.080, "concrete", segments=8, smooth=False))
-    t.add(m.box(-0.05, 0.05, 0.55, 0.60, -0.215, -0.180, "charcoal"))
-    t.add(m.box(-0.05, 0.05, 0.94, 0.99, -0.215, -0.180, "charcoal"))
-    # the round bin with raised ribs, a dark mouth and a lid that keeps the rain out
-    t.add(m.lathe([(0.0, 0.40), (0.155, 0.40), (0.185, 0.44), (0.195, 1.02), (0.165, 1.02), (0.160, 0.92),
-                   (0.0, 0.92)], 10, "tank_green", phase=18,
-                  colours=["tank_green", "tank_green", "tank_green", "tank_green", "black", "black"]))
-    for k in (-1, 0, 1):
-        a = math.radians(36 * k)
-        rib = m.box(-0.026, 0.026, 0.48, 0.96, 0.172, 0.208, "tank_rib")
-        t.add(m.rotate(rib, "y", math.degrees(a)))
+    t = m.Thing("street_bin_post_a", smooth_angle=45, ao_reach=.2, ao_strength=.28)
+    t.add(m.tube((0, .02, -.215), (0, 1.19, -.215), .038, "charcoal", segments=6),
+          m.lathe([(0, 0), (.08, 0), (.08, .06), (.06, .08), (0, .08)], 8, "concrete", at=(0, 0, -.215)))
+    for y in (.48, .93):
+        t.add(m.box(-.06, .06, y, y + .055, -.235, -.17, "charcoal"),
+              m.tube((0, y - .006, -.215), (0, y + .061, -.215), .05, "charcoal", segments=6, tone=.24))
+    # Rolled rim and a deep, dark liner. Leave a bay for the mounting post.
+    green = "tank_green"
+    t.add(m.lathe([(0, .4), (.14, .4), (.174, .435), (.19, .97), (.204, .98), (.204, 1.016),
+                   (.195, 1.026), (.165, 1.026), (.144, .47), (0, .47)], 20, green, exact=True,
+                  colours=[green] * 4 + ["tank_rib"] * 3 + ["black"]))
+    for i in range(-5, 6):
+        rib = m.prism([(.165, .46), (.185, .48), (.202, .93), (.18, .955)], -.018, .018, "tank_rib", axis="x")
+        t.add(m.rotate(rib, "y", i * 30))
     for a in (45, 135, 225, 315):
-        x, z = 0.165 * math.sin(math.radians(a)), 0.165 * math.cos(math.radians(a))
-        t.add(m.bar((x, 1.00, z), (x, 1.17, z), 0.013, "charcoal"))
-    t.add(m.lathe([(0.0, 1.16), (0.225, 1.16), (0.215, 1.185), (0.0, 1.25)], 10, "tank_green", phase=18))
+        x, z = .18 * math.sin(math.radians(a)), .18 * math.cos(math.radians(a))
+        t.add(m.tube((x, 1.018, z), (x, 1.18, z), .012, "charcoal", segments=4, phase=22.5))
+    t.add(m.lathe([(0, 1.16), (.23, 1.16), (.23, 1.186), (.184, 1.215), (.09, 1.24), (0, 1.25)],
+                  20, green, exact=True, colours=["black", "tank_rib", green]))
     return t.settle()
 
 
@@ -216,15 +218,24 @@ def bench():
     end = [(-0.26, 0.0), (-0.12, 0.0), (-0.09, 0.30), (0.13, 0.30), (0.16, 0.0), (0.29, 0.0), (0.27, 0.41),
            (-0.10, 0.38), (-0.235, 0.80), (-0.315, 0.79), (-0.22, 0.36)]
     for x in (-0.66, 0.66):
-        t.add(m.prism(end, x - 0.055, x + 0.055, "concrete", axis="x"))
+        t.add(m.prism(end, x - 0.055, x + 0.055, "concrete", axis="x", bevel=.012, smooth=False))
     for i, z in enumerate((-0.03, 0.095, 0.22)):
         slat = m.box(-0.90, 0.90, 0.0, 0.045, -0.052, 0.052, "wood", bevel=0.010, tone=0.04 if i == 1 else -0.02)
+        for x in (-.66, .66):
+            slat += m.tube((x, .04, 0), (x, .052, 0), .014, "charcoal", segments=6)
         t.add(m.move(m.rotate(slat, "x", -4.6), 0.0, 0.376 + (z + 0.10) * 0.03 / 0.37, z))
     lean = math.degrees(math.atan2(0.135, 0.42))
     for i, y in enumerate((0.545, 0.685, 0.80)):
         slat = m.box(-0.90, 0.90, -0.050, 0.050, 0.0, 0.040, "wood", bevel=0.010, tone=0.04 if i == 1 else -0.02)
+        for x in (-.66, .66):
+            slat += m.tube((x, 0, -.03), (x, 0, .047), .014, "charcoal", segments=6)
         m.rotate(slat, "x", -lean)
         t.add(m.move(slat, 0.0, y, -0.105 - (y - 0.38) * 0.135 / 0.42))
+    for x in (-.72, .72):
+        # Bent steel arms fixed through the back and front seat boards.
+        t.add(m.path_tube([(x, .685, -.18), (x, .685, .18), (x, .62, .25), (x, .42, .25)],
+                          .015, "charcoal", sides=8, up=(1, 0, 0)),
+              m.box(x - .04, x + .04, .648, .722, -.085, .174, "wood", bevel=.012, tone=.08))
     return t.settle()
 
 

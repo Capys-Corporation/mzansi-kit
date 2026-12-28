@@ -487,6 +487,25 @@ def water_tower():
         a = math.tau * i / 16
         t.add(_beam((134 * math.sin(a), 1156, 134 * math.cos(a)), (424 * math.sin(a), 1398, 424 * math.cos(a)), 14, 24, "concrete_dark"))
     t.add(m.box(-44, 44, 36, 240, 90, 150, "concrete"), m.box(-36, 36, 40, 226, 144, 156, "blue"), m.lathe([(0, 1780), (50, 1780), (50, 1820), (0, 1830)], 12, "galv"), m.tube((0, 1820, 0), (0, 1960, 0), 4, "steel", segments=7), m.blob((0, 1966, 0), (10, 10, 10), "lamp_red", smooth=True))
+    # Handrails round the inspection walk, with a hatch on the high side.
+    t.add(m.lathe([(362, 1716), (451, 1716), (451, 1736), (362, 1736)], 24, "concrete_dark"),
+          m.box(-70, 70, 1740, 1820, -320, -200, "concrete"),
+          m.box(-78, 78, 1815, 1830, -328, -192, "blue", bevel=4))
+    for i in range(20):
+        a = math.tau * i / 20
+        x, z = 433 * math.sin(a), 433 * math.cos(a)
+        t.add(m.tube((x, 1730, z), (x, 1840, z), 4, "charcoal", segments=4))
+    for y in (1785, 1840):
+        t.add(_ring(0, y, 0, 433, 4, "charcoal", "y", 40, 4))
+    # External riser and overflow, tied back to the stem.
+    for x, r, sw in ((-48, 12, "galv_dark"), (48, 18, "blue")):
+        t.add(m.tube((x, 30, -158), (x, 1204, -158), r, sw, segments=10))
+        for y in (265, 595, 925):
+            t.add(m.box(x - 9, x + 9, y, y + 14, -160, -70, "concrete_dark"),
+                  m.tube((x, y - 3, -158), (x, y + 17, -158), r + 5, "charcoal", segments=8))
+    for i in range(3):
+        t.add(m.box(-75 - i * 4, 75 + i * 4, 0, 40 - 13 * i, 230 + 34 * i, 265 + 34 * i, "concrete", bevel=2))
+    t.add(m.box(-70, 70, 230, 247, 113, 192, "concrete_dark", bevel=3))
     return metres(t)
 
 

@@ -196,14 +196,33 @@ def bollard():
 
 def portable_toilet():
     t = m.Thing("street_toilet_portable_a", smooth_angle=40, ao_reach=.5, ao_strength=.3)
-    t.add(m.box(-.56, .56, 0, .12, -.56, .60, "charcoal", bevel=.02), m.box(-.53, .53, .12, 2.08, -.53, .53, "blue", bevel=.03))
-    t.add(m.box(-.42, .42, .16, 1.98, .52, .575, "sky", bevel=.012), m.box(-.30, .30, .30, .95, .57, .60, "sky", bevel=.008), m.box(-.30, .30, 1.05, 1.60, .57, .60, "sky", bevel=.008))
-    t.add(m.box(.30, .38, .98, 1.12, .57, .63, "charcoal"), m.prism(m.rect(-.13, 1.70, .13, 1.86), .57, .598, "sign_white"))
-    t.add(m.prism([(-.58, 2.06), (.58, 2.06), (.50, 2.20), (0, 2.28), (-.50, 2.20)], -.58, .58, "sign_white", bevel=.02))
-    for s in (-1, 1):
+    t.add(m.box(-.56, .56, .055, .14, -.56, .60, "charcoal", bevel=.02),
+          m.box(-.53, .53, .13, 2.08, -.53, .53, "blue", bevel=.045),
+          m.box(-.42, .42, .16, 1.98, .52, .575, "sky", bevel=.02))
+    for x in (-.43, 0, .43):
+        t.add(m.box(x - .11, x + .11, 0, .07, -.54, .55, "charcoal", bevel=.015))
+    # Moulded stiffeners and high ventilation slots wrap around three sides.
+    for angle in (90, 180, 270):
+        wall = []
+        for x in (-.36, -.12, .12, .36):
+            wall += m.box(x - .072, x + .072, .24, 1.52, .51, .568, "blue", bevel=.025, tone=.045)
         for i in range(4):
-            t.add(m.box(min(s * .53, s * .555), max(s * .53, s * .555), 1.62 + .08 * i, 1.65 + .08 * i, -.3, .3, "navy"))
-    t.add(m.tube((-.38, 2.0, -.40), (-.38, 2.42, -.40), .05, "charcoal", segments=8))
+            y = 1.62 + i * .09
+            wall += m.box(-.34, .34, y, y + .038, .52, .556, "navy")
+        t.add(m.rotate(wall, "y", angle))
+    for y in (.31, 1.19):
+        t.add(m.frame(-.275, .275, y, y + .54, .56, .606, .041, "sky", tone=.09))
+    for y in (.43, 1.06, 1.72):
+        t.add(m.tube((-.42, y - .078, .558), (-.42, y + .078, .558), .028, "navy", segments=8))
+    t.add(m.box(.23, .38, .93, 1.16, .565, .602, "navy", bevel=.012),
+          m.path_tube([(.31, .96, .59), (.31, .96, .659), (.31, 1.085, .659), (.31, 1.085, .59)],
+                      .018, "charcoal", sides=8, up=(1, 0, 0)),
+          m.box(.265, .35, 1.112, 1.14, .59, .625, "sign_white"),
+          m.box(-.13, .13, 1.83, 1.91, .57, .598, "sign_white"))
+    t.add(m.prism([(-.58, 2.06), (.58, 2.06), (.50, 2.20), (0, 2.28), (-.50, 2.20)],
+                  -.58, .58, "sign_white", bevel=.02),
+          m.lathe([(0, 2), (.056, 2), (.056, 2.36), (.082, 2.37), (.082, 2.40), (0, 2.42)],
+                  12, "charcoal", at=(-.38, 0, -.40)))
     return t.settle()
 
 

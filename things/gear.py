@@ -381,9 +381,22 @@ def enamel():
 
 
 def mortar():
-    t = cm("gear_mortar_grain_a", 60)
-    t.add(m.lathe([(0, 0), (14, 0), (14.6, 3), (9, 13), (9.6, 18), (15.4, 28), (17, 44), (16.6, 50), (13.4, 50), (12, 36), (0, 34)], 14, "wood_dark", colours=["wood_dark"] * 9 + ["cream"]))
-    t.add(limb([(1, 30, 0), (3, 46, 1), (8, 80, 3), (12, 104, 5), (13.4, 113, 5.6)], [4.6, 3.4, 2.6, 4.2, 3.4], "wood", 8))
+    t = cm("gear_mortar_grain_a", 48, .18)
+    # A turned hardwood mortar with a worn rim and two incised bands.
+    profile = [(0, 0), (13, 0), (14.5, 1), (14.5, 3), (11, 8), (8.6, 14), (9, 18),
+               (12, 24), (15, 30), (15.5, 33), (15, 34), (16, 35), (16.5, 41),
+               (15.9, 42), (16.6, 43), (17, 48), (16, 50), (13.3, 50), (12.6, 49),
+               (11, 34), (8, 29), (0, 28)]
+    t.add(m.lathe(profile, 24, "wood", colours=["wood_dark" if i in (0, 1, 2, 9, 10, 12, 13, 18, 19, 20)
+                                               else "wood" for i in range(len(profile)-1)]))
+    t.add(m.lathe([(0, 30), (10, 30), (12.5, 43.5), (0, 44.5)], 20, "sand", exact=True))
+    for i, (x, z) in enumerate(m.ngon(0, 0, 8.9, 16, 8) + m.ngon(0, 0, 6, 9)):
+        t.add(m.blob((x, 44, z), (1.35, 1.35, 1.9), "cream" if i%3 else "bread",
+                     subdiv=0, jitter=.08, seed=i))
+    pestle = m.lathe([(0, 0), (4, 0), (5, 4), (4.4, 10), (3, 23), (2.5, 45),
+                      (3.5, 63), (4.1, 72), (3.8, 75), (2.7, 76), (0, 76.4)],
+                     16, "wood", exact=True, colours=["wood_dark"]*3 + ["wood"]*4 + ["wood_dark"])
+    t.add(m.move(m.rotate(pestle, "z", -10), -1, 38.6, 0))
     return metres(t)
 
 
@@ -412,14 +425,27 @@ def bed():
     t = cm("gear_bed_raised_a", 50, .5)
     for x in (-62, 62):
         for z in (-86, 86):
-            for i in range(3):                                # each leg on its little tower of bricks
-                t.add(m.box(x - 11 + (i % 2) * 3, x + 11 - (i % 2) * 3, i * 7.5, i * 7.5 + 7.5, z - 7 - (i % 2) * 3, z + 7 + (i % 2) * 3, "brick"))
-            t.add(m.box(x - 3.4, x + 3.4, 22.5, 48, z - 3.4, z + 3.4, "wood_dark"))
-    t.add(m.box(-69, 69, 46, 66, -95, 95, "wood"), m.box(-68, 68, 66, 88, -94, 94, "sign_white", bevel=3))
-    t.add(m.box(-72, 72, 61, 92, -54, 97, "teal", bevel=3), m.box(-74.4, 74.4, 58, 94.6, -58, -26, "cream", bevel=2.6))
-    for x in (-34, 34):
-        t.add(m.box(x - 29, x + 29, 87, 101, -92, -61, "yellow", bevel=5))
-    t.add(m.box(-70, 70, 46, 138, -101, -95, "wood_dark", bevel=2))
+            for i in range(3):
+                w, d = (7, 11) if i == 1 else (11, 7)
+                t.add(m.box(x-w, x+w, i*7.5, i*7.5+7.5, z-d, z+d, "brick", .56, tone=.06*(i-1)))
+            t.add(m.box(x-3.8, x+3.8, 22.4, 49, z-3.8, z+3.8, "wood_dark", .65))
+        t.add(m.box(x-4, x+4, 46, 137, -101, -93, "wood_dark", 1))
+    for x in range(-50, 51, 10):
+        t.add(m.box(x-3, x+3, 79, 132, -99, -94, "wood", .7))
+    t.add(m.box(-69, 69, 128, 138, -101, -93, "wood_dark", 1.5),
+          m.box(-66, 66, 72, 84, -100, -93, "wood_dark", 1),
+          m.box(-69, 69, 46, 66, -95, 95, "wood", 1.5),
+          m.box(-68, 68, 65, 88, -94, 94, "sign_white", 4))
+    # Stripes continue over the sides of the blanket, including its rolled hem.
+    for a, b, sw in [(-57, -33, "cream"), (-33, 44, "teal"), (44, 48, "cream"),
+                     (48, 54, "teal"), (54, 64, "yellow"), (64, 70, "teal"),
+                     (70, 74, "cream"), (74, 97, "teal")]:
+        w, h = (74.4, 95) if a == -57 else (72, 92)
+        profile = [(-w, 61), (-w, h-7), (7-w, h), (w-7, h), (w, h-7), (w, 61)]
+        t.add(m.prism(profile, a, b, sw, bevel=1.5 if sw == "cream" and a < 0 else .64))
+    for x in (-33, 33):
+        pillow = m.box(-30, 30, -10, 10, -16, 16, "cream", 7)
+        t.add(m.move(m.rotate(pillow, "x", 16), x, 96, -75))
     return metres(t)
 
 
@@ -431,10 +457,22 @@ def wardrobe():
         t.add(m.box(x0, x1, 12, 43, 26, 30, "wood", bevel=1.2))
         t.add(m.tube(((x0 + x1) / 2, 27.5, 29), ((x0 + x1) / 2, 27.5, 33.6), 2.3, "lamp_amber", segments=7))
     for x in (-5, 5):
-        t.add(m.tube((x, 108, 31.4), (x, 124, 31.4), 1.4, "lamp_amber", segments=6))
-    for i, (sw, w) in enumerate((("blue", 34), ("maroon", 28))):                                              # suitcases on top
-        y = 192 + sum((17, 13)[:i])
-        t.add(m.box(-w - 8, w - 8, y, y + (17, 13)[i], -22, 22, sw, bevel=2), m.path_tube([(-14, y + 7, 21), (-13, y + 7, 26), (-3, y + 7, 26), (-2, y + 7, 21)], 1.1, "charcoal", sides=5))
+        t.add(m.path_tube([(x, 106, 29), (x, 107, 35), (x, 123, 35), (x, 124, 29)],
+                          1.28, "lamp_amber", 8))
+    for s in (-1, 1):
+        x = s*29
+        t.add(m.frame(x-16, x+16, 60, 168, 31, 34, 3, "wood"),
+              m.frame(x-23, x+23, 22, 172, -29, -27, 3, "wood_dark"))
+        for y in (60, 153):
+            t.add(m.box(s*57-1.5, s*57+1.5, y, y+12, 26, 31, "ochre"))
+    for i, (sw, w, h) in enumerate((("blue", 34, 17), ("maroon", 28, 13))):
+        y = 192 + i*17
+        case = m.box(-w, w, 0, h, -22, 22, sw, bevel=2)
+        case += m.box(-w-.4, w+.4, h*.55, h*.55+1.6, -22.5, 22.5, "wood_dark", .62)
+        case += m.path_tube([(-6, 6, 21), (-5, 6, 26), (5, 6, 26), (6, 6, 21)], 1.1, "charcoal", 8)
+        for x in (-w*.65, w*.65):
+            case += m.box(x-2.2, x+2.2, h*.4, h*.8, 22, 24, "ochre", .44)
+        t.add(m.move(m.rotate(case, "y", -8 if i else 0), -10+9*i, y, 0))
     return metres(t)
 
 

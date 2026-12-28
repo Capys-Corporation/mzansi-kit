@@ -350,13 +350,17 @@ for (const b of document.querySelectorAll('[data-copy]')) {
 if (book.films?.length) {
   $('film').hidden = false;
   const small = tall.matches || innerWidth < 900 || thrifty;                                 // a phone gets the lighter copy
+  const near = new IntersectionObserver((rows) => rows.forEach((r) => { if (r.isIntersecting) { r.target.poster = r.target.dataset.poster; near.unobserve(r.target); } }), { rootMargin: '600px' });
   $('filmlist').append(...book.films.map((f) => {
-    const v = make('video', { controls: true, preload: 'none', poster: f.poster, playsInline: true, width: 1280, height: 720 });
+    const v = make('video', { controls: true, preload: 'none', playsInline: true, width: 1280, height: 720 });
+    v.dataset.poster = f.poster; near.observe(v);                                          // its picture comes when somebody scrolls near
+    v.addEventListener('play', () => { for (const o of $('filmlist').querySelectorAll('video')) if (o !== v) o.pause(); });
     v.setAttribute('aria-label', f.title);
     v.append(make('source', { src: (small && f.small) || f.file, type: 'video/mp4' }));
     if (f.words) v.append(make('track', { kind: 'captions', src: f.words, srclang: 'en', label: 'English' }));
-    return make('li', {}, v, make('h3', { textContent: f.title }), make('p', { textContent: f.say || '' }));
+    return make('li', {}, v, make('h3', { textContent: f.title }), make('p', { textContent: [f.say, f.time && f.time + '.'].filter(Boolean).join(' ') }));
   }));
+  if (location.hash === '#film') $('film').scrollIntoView({ behavior: 'instant' });         // the link on GitHub, which came before the films were here
 }
 if (book.made?.length) {
   $('made').hidden = false;

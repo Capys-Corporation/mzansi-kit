@@ -22,7 +22,7 @@ from facts import FACTS, SECTIONS  # noqa: E402
 _spec = importlib.util.spec_from_file_location("site_build", os.path.join(HERE, "build.py"))
 _build = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_build)
-SHORT, VERSION = _build.SHORT, "1.0.0"
+SHORT, VERSION = _build.SHORT, "1.1.0"
 
 SHOW = dict(
     people=("people_nurse_a", "people_gogo_a", "people_builder_a", "people_learner_a", "people_chef_a"), homes=("home_rondavel_thatch_a", "home_terrace_flat_b", "home_capedutch_farm_a"),
@@ -31,9 +31,10 @@ SHOW = dict(
     care=("rescue_fire_station_a", "care_stretcher_a", "care_scale_baby_a"), vehicles=("veh_taxi_minibus_a", "veh_tuktuk_a", "veh_fire_engine_a"), street=("street_robot_a", "yard_trampoline_a", "street_postbox_a", "yard_braai_halfdrum_a"),
     road=("sign_warn_antelope_a", "road_tile_roundabout_a", "road_cone_a"), food=("food_bunnychow_a", "food_potjie_a", "food_koeksister_a", "food_pineapple_a"), household=("gear_sofa_a", "gear_kettle_a", "gear_radio_a", "gear_wardrobe_a"),
     school=("school_desk_double_a", "school_swings_a", "school_chalkboard_a"), sport=("sport_wirecar_a", "sport_soccer_ball_a", "sport_table_soccer_a", "sport_surfboard_a"), celebrations=("party_marimba_a", "party_cake_balloons_a", "party_drum_a"),
+    marks=("mark_tick_a", "mark_heart_a", "mark_bubble_a", "mark_pin_a"),
     animals=("animal_elephant_a", "animal_hadeda_a", "animal_lion_a", "animal_penguin_a"), plants=("nature_jacaranda_a", "nature_protea_king_a", "nature_baobab_a"), all=("animal_giraffe_a", "veh_taxi_minibus_a", "nature_jacaranda_a", "people_gogo_a", "shop_spaza_house_a", "food_pineapple_a", "animal_penguin_a", "party_drum_a"))
 GROUND = dict(people="cfe5ee", homes="f3d9cf", parts="eadfce", walls="e2e4cf", shops="f7e3b5", town="d6e6cf", works="d5dcec", care="cbe8e2", vehicles="cfe0f2", street="d0e9e6", road="d9dcea", food="f8dcc4",
-              household="e8daee", school="d2e3f6", sport="d3ebd6", celebrations="f5d5e2", animals="eee0c2", plants="dceacb", all="f7c65a")
+              household="e8daee", school="d2e3f6", sport="d3ebd6", celebrations="f5d5e2", animals="eee0c2", plants="dceacb", marks="f3e1ea", all="f7c65a")
 
 
 def arg(name, usual=None):

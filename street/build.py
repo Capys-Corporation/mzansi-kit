@@ -37,7 +37,7 @@ def scenes():
 
 
 SHORT = dict(people="People", homes="Homes", parts="Building parts", walls="Walls", shops="Shops", town="Town and farm", works="Mine and harbour", care="Clinic and rescue", vehicles="Vehicles", street="Street", road="Road",
-             food="Food", household="Household", school="School", sport="Sport", celebrations="Parties", animals="Animals", plants="Plants")
+             food="Food", household="Household", school="School", sport="Sport", celebrations="Parties", animals="Animals", plants="Plants", marks="Marks")
 
 
 def spots(rows):

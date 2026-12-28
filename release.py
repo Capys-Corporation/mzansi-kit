@@ -57,7 +57,7 @@ def pack(out, version, target):
 
 def main():
     arg = lambda name, other: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else other
-    out, version = os.path.abspath(arg("--out", os.path.join(ROOT, "out"))), arg("--version", "1.0.0")
+    out, version = os.path.abspath(arg("--out", os.path.join(ROOT, "out"))), arg("--version", "1.1.0")
     bad = faults(out)
     if bad:
         sys.exit("\n".join(bad + ["%d problems, nothing packed" % len(bad)]))

@@ -43,7 +43,9 @@ const LIGHTS = {
   late: { sky: '#f0cda6', top: '#e9c9c4', low: '#8f7a68', hemi: 1.35, sun: '#ffb469', power: 3.0, from: [-1.25, 0.55, 0.8] },
 };
 
-const colours = new THREE.TextureLoader().load('colours.png', () => draw());
+let painted;
+const inColour = new Promise((done) => { painted = done; });      // on a slow line the models wait for their colours: without them they are black
+const colours = new THREE.TextureLoader().load('colours.png', () => { painted(); draw(); }, undefined, () => painted());
 colours.flipY = false;
 colours.colorSpace = THREE.SRGBColorSpace;
 colours.magFilter = THREE.NearestFilter;
@@ -65,7 +67,7 @@ const loader = new GLTFLoader();
 const files = new Map();
 function model(name) {
   if (!files.has(name)) {
-    files.set(name, loader.loadAsync('m/' + name + '.glb').then((g) => {
+    files.set(name, Promise.all([loader.loadAsync('m/' + name + '.glb'), inColour]).then(([g]) => {
       g.scene.traverse((o) => {
         if (!o.isMesh) return;
         const see = o.material.name === 'glass';

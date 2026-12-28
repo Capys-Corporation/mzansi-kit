@@ -175,13 +175,22 @@ def wheelie_bin():
     for x in (-0.135, 0.135):
         t.add(slope(m.box(x - 0.032, x + 0.032, 0.20, 0.82, 0.30, 0.345, "tank_rib")))
     t.add(m.box(-0.277, 0.277, 0.90, 0.985, -0.285, 0.33, "tank_green", bevel=0.014))
-    t.add(m.box(-0.288, 0.288, 0.975, 1.045, -0.300, 0.362, "tank_rib", bevel=0.028))   # lid
-    t.add(m.box(-0.21, 0.21, 1.035, 1.072, -0.19, 0.25, "tank_rib", bevel=0.012))
+    t.add(m.box(-0.288, 0.288, 0.975, 1.045, -.277, .352, "tank_rib", bevel=0.028))   # lid
+    # Raised channels shed water and leave the centre of the rear grip clear.
+    for x in (-.16, 0, .16):
+        t.add(m.prism([(-.21, 1.04), (-.15, 1.07), (.19, 1.07), (.26, 1.04)], x - .035, x + .035, "tank_rib", axis="x"))
+    t.add(m.box(-.12, .12, .966, 1.008, .339, .38, "tank_green", bevel=.009))
     for side in (-1, 1):
+        for z in (-.135, .155):
+            rail = m.prism([(z - .035, .25), (z + .035, .31), (z + .035, .86), (z - .035, .86)],
+                           *sorted((side * .25, side * .286)), "tank_rib", axis="x")
+            t.add(slope(rail))
+        t.add(slope(m.prism([(-.26, .14), (-.31, .16), (-.31, .32), (-.26, .51)],
+                            side * .18 - .022, side * .18 + .022, "tank_rib", axis="x")))
         # the arms of the rim that carry the handle, the ears of the lid round it
-        for x in (0.225, 0.075):
+        for x in (.228, .116):
             t.add(m.prism([(-0.27, 0.915), (-0.27, 0.985), (-0.35, 1.022), (-0.382, 1.008), (-0.382, 0.978), (-0.33, 0.95)], side * x - 0.016, side * x + 0.016, "tank_green", axis="x"))
-        t.add(m.prism([(-0.27, 1.0), (-0.27, 1.043), (-0.35, 1.034), (-0.392, 1.012), (-0.385, 0.968), (-0.352, 0.968), (-0.33, 1.0)], side * 0.15 - 0.036, side * 0.15 + 0.036, "tank_rib", axis="x"))
+        t.add(m.prism([(-0.27, 1.0), (-0.27, 1.043), (-0.35, 1.034), (-0.392, 1.012), (-0.385, 0.968), (-0.352, 0.968), (-0.33, 1.0)], side * .17 - .026, side * .17 + .026, "tank_rib", axis="x"))
         wheel = m.lathe([(0, -0.028), (0.086, -0.028), (0.104, -0.018), (0.104, 0.018), (0.086, 0.028), (0.062, 0.028), (0.056, 0.016), (0.022, 0.018), (0.018, 0.034), (0, 0.034)], 18, "rubber", axis="x", exact=True,
                         colours=["rubber", "rubber", "rubber", "rubber", "rubber", "galv_dark", "galv_dark", "galv_dark", "galv_dark"])
         if side < 0:

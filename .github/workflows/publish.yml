@@ -1,6 +1,6 @@
 # Makes the downloads of a version, or puts the website online. Started by hand only.
 # Both are built from one file, build-<version>.tar.xz: the finished, checked models, drawings and small pictures. It lies in a draft
-# release called build-<version>, which only the makers see. To make the models themselves from nothing, see make.sh.
+# release called build-<version>, which only the makers see. The films of the website lie there too, in films.tar. To make the models themselves from nothing, see make.sh.
 name: publish
 
 on:
@@ -53,7 +53,9 @@ jobs:
       - name: Make the website
         if: inputs.what == 'website'
         run: |
-          python site/build.py --from out --to page --thumbs out/thumbs --version "$VERSION" --packs packs
+          gh release download "build-$VERSION" --pattern films.tar --dir .
+          tar xf films.tar
+          python site/build.py --from out --to page --thumbs out/thumbs --version "$VERSION" --packs packs --films films
           python street/build.py --glb out/models/glb --png out/drawings/png --to page/build
           du -sm page
       - uses: actions/upload-pages-artifact@v5

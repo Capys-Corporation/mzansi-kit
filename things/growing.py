@@ -574,34 +574,45 @@ def log():
     """A fallen trunk: ridged bark, moss along the top, sawn ends with year rings, bracket fungus on its side."""
     t = cm("nature_log_a", 60, .4)
     rnd = random.Random(4)
-    n, rows = 18, 17
-    ridge = [rnd.uniform(-.05, .05) + (.035 if k % 2 else -.03) for k in range(n)]
+    n, rows = 18, 14
+    ridge = [rnd.uniform(-.05, .05) + (.09 if k % 2 else -.06) for k in range(n)]
     rings = []
     for i in range(rows):
         q = i / (rows - 1)
-        x, r = -75 + 150 * q, 19 - 3.2 * q + .8 * math.sin(q * 9)
-        z = 2.4 * math.sin(q * 5)
-        rings.append([(x, r + r * (1 + ridge[k] + rnd.uniform(-.02, .02)) * math.cos(math.tau * k / n), z + r * (1 + ridge[k]) * math.sin(math.tau * k / n)) for k in range(n)])
-    part, fs = _rod(rings, lambda i, k: "wood_dark" if k % 3 == 1 and (i // 3 + k) % 4 else "bark", tone=lambda i, k: .05 * math.sin(k * 2.3 + i // 2))
+        x, r = -75 + 150 * q, 20 - 5 * q + 1.5 * math.sin(q * 10)
+        z = 3.6 * math.sin(q * 5)
+        rings.append([(x, r + 3 * math.sin(math.pi * q) + r * (1 + ridge[k] + rnd.uniform(-.02, .02)) * math.cos(math.tau * k / n), z + r * (1 + ridge[k]) * math.sin(math.tau * k / n)) for k in range(n)])
+    part, fs = _rod(rings, lambda i, k: "wood_dark" if k % 3 == 1 and (i // 3 + k) % 4 else "bark", smooth=False, tone=lambda i, k: .08 * math.sin(k * 2.3 + i // 2))
     for f in fs:                                              # moss creeps over the top with a ragged edge
         x, y, z = m.centroid(f.pts)
         q = (x + 75) / 150
-        lie = math.degrees(math.atan2(z - 2.4 * math.sin(q * 5), y - 19 + 3.2 * q))
+        lie = math.degrees(math.atan2(z - 3.6 * math.sin(q * 5), y - 19 + 3.2 * q))
         if abs(lie - 12 * math.sin(x * .05)) < 34 + 24 * math.sin(x * .11 + 1) + rnd.uniform(-9, 9) and abs(x) < 62:
             f.sw, f.tone = "leaf" if rnd.random() < .75 else "leaf_dark", rnd.uniform(-.04, .06)
     t.add(m.outward(fs + _sawn(rings[0], part, *YEARS, True) + _sawn(rings[-1], part, *YEARS, False)))
     stub = [[m.add(p, (r * math.cos(math.tau * k / 10), 0, r * math.sin(math.tau * k / 10))) for k in range(10)] for p, r in (((13, 24, 4), 7.4), ((18, 38, 6), 5.4), ((21, 48, 8), 4.6), ((24, 58.5, 10), 4.2))]
     part, fs = _rod([g[::-1] for g in stub], lambda i, k: ("bark", "wood_dark")[k % 2])
     t.add(m.outward(fs + _sawn(stub[0][::-1], part, ("bark",), (1,), True) + _sawn(stub[-1][::-1], part, ("wood_dark", "sand", "bread", "sand"), (1, .84, .55, .3), False)))
-    for x, y, r, tone in ((-44, 25, 7.5, 0), (-35, 20, 6, .05), (-47, 15, 5.4, .05), (-30, 28, 4.6, 0)):       # brackets, growing out of the side
-        t.add(m.lathe([(0, y - 1.2), (r * .7, y - .2), (r, y + .9), (r * .8, y + 2.0), (0, y + 2.6)], 12, "orange", at=(x, 0, 17.2 - .05 * (y - 19) ** 2 - .4), colours=["cream", "cream", "orange", "bread"], tone=tone))
-    for i in range(34):                                       # tufts of moss that stand up
-        x = rnd.uniform(-56, 56)
+    # A shorter branch on the far side, broken across the grain.
+    fork = []
+    for x, y, z, r in ((-19, 28, -5, 9), (-24, 38, -12, 6), (-33, 45, -15, 4.8)):
+        fork.append([(x + r * math.cos(a), y + (2 * (k % 2) if y == 45 else 0), z - r * math.sin(a))
+                     for k in range(10) for a in [math.tau * k / 10]])
+    part, fs = _rod(fork, lambda i, k: "wood_dark" if k % 3 else "bark")
+    t.add(m.outward(fs + _sawn(fork[0], part, ("bark",), (1,), True)
+                    + _sawn(fork[-1], part, ("wood_dark", "sand"), (1, .76), False)))
+    # Cream-edged shelves overlap like roof tiles.
+    for x, y, z, r in ((-45, 26, 21, 10), (-34, 20, 20, 8), (-49, 15, 20, 7), (37, 18, 11, 6)):
+        t.add(m.lathe([(0, -2), (.8 * r, -1), (r, 0), (.95 * r, 1), (.68 * r, 2.2), (0, 3)],
+                      10, "orange", at=(x, y, z), exact=True, colours=["cream", "cream", "sand", "orange", "bread"]))
+    # Low cushions follow the crown of the trunk.
+    for i, x in enumerate((-52, -44, -37, -30, -21, -14, -7, 1, 8, 28, 37, 44, 52)):
         q = (x + 75) / 150
-        r = 19 - 3.2 * q
-        a = rnd.uniform(-.65, .65)
-        p = (x, r + r * .84 * math.cos(a), 2.4 * math.sin(q * 5) + r * .84 * math.sin(a))
-        t.add(flake(p, (x + rnd.uniform(-3, 3), p[1] + 6.2, p[2] + 3.2 * math.sin(a) + rnd.uniform(-1, 1)), 1.7, ("leaf", "lime", "leaf_dark")[i % 3], up=(1, 0, .3)))
+        r = 20 - 5 * q + 1.5 * math.sin(q * 10)
+        y = 2 * r + 3 * math.sin(math.pi * q) - 2
+        z = 3.6 * math.sin(q * 5) + 5 * math.sin(i * 1.5)
+        t.add(m.blob((x, y, z), (9, 4.6, 8), "leaf" if i % 3 else "leaf_dark",
+                     subdiv=0, jitter=.16, seed=i, smooth=True))
     return metres(t, (1.59, .59, .395))
 
 

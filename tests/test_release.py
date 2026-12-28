@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import release  # noqa: E402
-from facts import FACTS  # noqa: E402
+from facts import FACTS, SECTIONS  # noqa: E402
 
 
 class Download(unittest.TestCase):
@@ -96,6 +96,27 @@ class Guide(unittest.TestCase):
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
             self.assertEqual(f.read(), front.readme(), "run: python site/front.py")
 
+    def test_films_come_onto_the_page_whole_or_not_at_all(self):
+        spec = importlib.util.spec_from_file_location("site_build", os.path.join(ROOT, "site", "build.py"))
+        build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(build)
+        with open(os.path.join(ROOT, "site", "page.json"), encoding="utf-8") as f:
+            book = json.load(f)
+        with tempfile.TemporaryDirectory() as have, tempfile.TemporaryDirectory() as to:
+            names = [film[k] for film in book["films"] for k in ("file", "small")]
+            for n in names:
+                with open(os.path.join(have, os.path.basename(n)), "wb") as f:
+                    f.write(b"film")
+            build.films(book, have, to)
+            for film in book["films"]:
+                for k in ("file", "small", "poster"):
+                    self.assertTrue(os.path.getsize(os.path.join(to, film[k])), film[k])
+            os.remove(os.path.join(have, os.path.basename(names[-1])))
+            with self.assertRaises(FileNotFoundError):
+                build.films(book, have, to)
+            build.films(book, None, to)
+            self.assertNotIn("films", book)
+
     def test_the_number_of_models_is_never_part_of_the_message(self):
         """The pack keeps growing. A count may stand in a list, where it is made from the pack itself."""
         for name in ("README.md", "site/index.html"):
@@ -114,6 +135,11 @@ class Guide(unittest.TestCase):
         text = front.readme()
         self.assertIn("<b>Railway station</b>, 2<br>", text)
         self.assertIn("-station.zip", text)
+
+    def test_every_kind_has_its_picture(self):
+        for _, key, _ in SECTIONS:
+            for name in ("docs/front/kind_%s.jpg", "docs/sheet_%s.jpg", "site/pictures/kind_%s.webp"):
+                self.assertTrue(os.path.exists(os.path.join(ROOT, name % key)), name % key)
 
     def test_every_address_is_the_one_of_the_company(self):
         with open(os.path.join(ROOT, "site", "address.json"), encoding="utf-8") as f:

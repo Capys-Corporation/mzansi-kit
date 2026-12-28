@@ -168,12 +168,22 @@ def kettle():
     t = cm("gear_kettle_a", 60)
     t.add(m.lathe([(0, 0), (8.2, 0), (8.2, 1.4), (7.4, 2.2), (0, 2.2)], 14, "charcoal"), m.lathe([(0, 2), (7.5, 2), (7.7, 3.2), (7.4, 7), (6.6, 13), (5.9, 18), (5.6, 19), (0, 19)], 14, "galv"))
     t.add(m.lathe([(0, 18.8), (5.4, 18.8), (5.3, 19.8), (3.6, 20.9), (0, 21.3)], 14, "charcoal"), m.lathe([(0, 21), (1.1, 21), (1.6, 22), (1.2, 22.7), (0, 22.8)], 10, "charcoal"))
-    # a pouring lip that grows out of the top, and a handle that joins the body twice
-    t.add(loft([[(-4.6 - k * 5.2, y + dy * h, dz * w) for dy, dz in ((1, -1), (.55, -1), (-.3, -.75), (-1, 0), (-.3, .75), (.55, 1), (1, 1))] for k, y, h, w in ((0, 15.8, 3.0, 3.4), (.45, 16.6, 2.2, 2.5), (.85, 17.6, 1.3, 1.5), (1, 18, .9, 1.1))], "galv"))
-    t.add(m.prism([(-9.9, -.75), (-6, -1.7), (-6, 1.7), (-9.9, .75)], 18.5, 18.95, "charcoal", axis="y"))
+    # Tapered open channel. The dark inside follows the fold of the steel.
+    channel = m.strip([(-1, 1), (-.86, 0), (-.5, -.7), (0, -1), (.5, -.7), (.86, 0), (1, 1)],
+                      .25, 0, 1, "galv",
+                      lambda u, v, k: (-4.7-5.3*k, 16+2.3*k+v*(2.6-1.75*k), u*(3.3-2*k)))
+    t.add(m.recolour(channel, "charcoal", lambda f, n, p: n[1] > .1))
     t.add(tube([(4.6, 17.6, 0), (8.6, 18.4, 0), (11.6, 17.0, 0), (12.6, 12.6, 0), (11.6, 8, 0), (9, 5.6, 0), (6, 5.2, 0)], [(1.3, 1.2), (1.4, 1.0), (1.5, 1.0), (1.5, 1.0), (1.5, 1.0), (1.4, 1.0), (1.3, 1.1)], "charcoal", 12, 3))
     t.add(m.box(8.9, 10.6, 18.2, 19.8, -.8, .8, "lamp_red", bevel=.4))
-    t.add(loft([[(x * .8, y, z) for x, z in ((-1.2, 5), (1.2, 5), (1.2, r + .12), (-1.2, r + .12))] for y, r in ((5.8, 7.6), (13.8, 6.55))], "sky", smooth=False))     # the window that shows the water
+    scale = [("sky", [m.rect(-.92, -4.1, .92, 4.1)])]
+    for i in range(5):
+        y = -3.4 + i*1.65
+        scale.append(("navy", [m.rect(-.9, y, .24 if i%2 == 0 else -.22, y+.24)]))
+    gauge = m.prism(m.rect(-1.23, -4.55, 1.23, 4.55), -.86, .35, "charcoal",
+                    bevel=.16, paint_hi=dict(regions=scale))
+    t.add(m.move(m.rotate(gauge, "x", -7.8), 0, 10, 7.06))
+    t.add(m.lathe([(7.1, 2.5), (7.86, 2.5), (7.86, 3.55), (7.1, 3.55)], 24, "teal"),
+          m.lathe([(5, 18.75), (5.85, 18.75), (5.85, 19.4), (5, 19.4)], 24, "teal"))
     # the cord from the stand
     t.add(m.path_tube([(-3, .7, -6.6), (-1.6, .5, -8.4), (2, .5, -8.9), (6.4, .5, -8.2)], .45, "charcoal", sides=6))
     return metres(t)
@@ -181,12 +191,29 @@ def kettle():
 
 def microwave():
     t = cm("gear_microwave_a", 40)
-    t.add(m.box(-24, 24, 1.4, 28, -17, 17, "sign_white", bevel=1), m.box(-22.6, 11, 3.4, 26, 16.4, 18.4, "charcoal", bevel=.5), m.box(-19.6, 6.6, 6.4, 23, 18, 18.9, "interior"), block(9, 6, 19.2, 1.4, 17, 1.4, "steel", .3))
-    t.add(m.box(13, 22.4, 20.6, 25.4, 16.4, 17.8, "black"), m.box(14.6, 20.8, 22, 24, 17.4, 18.3, "lamp_green"))
+    t.add(m.box(-24, 24, 1.4, 28, -17, 17, "sign_white", bevel=1),
+          m.box(-22.6, 11, 3.4, 26, 16.4, 18.4, "black", bevel=.5))
+    glints = [[(x, 7), (x+w, 7), (x+w+9, 22), (x+9, 22)] for x, w in ((-17, 3), (-12, 1))]
+    t.add(m.prism(m.rect(-20, 6, 6, 23), 18, 19.1, "interior", bevel=.44,
+                  paint_hi=dict(regions=[("ash", [g]) for g in glints])),
+          m.path_tube([(8.6, 6, 18), (8.6, 6.6, 20.2), (8.6, 22, 20.2),
+                       (8.6, 22.6, 18)], .76, "steel", 8))
+    # Seven-segment timer showing half a minute.
+    marks = [m.rect(16.4, y, 16.75, y+.34) for y in (22.4, 23.6)]
+    for x, digit in ((14, 0), (17.3, 3), (19.7, 0)):
+        for y in ([21.55, 22.9, 24.25] if digit else [21.55, 24.25]):
+            marks.append(m.rect(x+.28, y, x+1.52, y+.22))
+        for dx in ([1.56] if digit else [0, 1.56]):
+            for y in (21.83, 23.17):
+                marks.append(m.rect(x+dx, y, x+dx+.23, y+1))
+    t.add(m.prism(m.rect(13, 20.6, 22.4, 25.4), 16.4, 18, "black",
+                  paint_hi=dict(regions=[("lamp_green", [q]) for q in marks])))
     for i in range(3):
         for k in range(3):
-            t.add(block(14.9 + 2.8 * i, 9.6 + 3 * k, 17, 1.9, 1.9, 1.6, "ash"))
-    t.add(disc(17.7, 6, 16.6, 1.8, 1.6, "galv", "z"))
+            sw = ("red", "ash", "teal")[i] if k == 0 else "galv_dark"
+            t.add(block(14.9 + 2.8*i, 9.6 + 3*k, 17, 2.1, 1.9, 1.6, sw, .3))
+    t.add(disc(17.7, 6, 16.6, 2.2, 2.4, "charcoal", "z"),
+          disc(17.7, 6, 18.5, 1.7, 1.1, "steel", "z"))
     for x in (-19, 19):
         for z in (-12, 12):
             t.add(disc(x, 0, z, 1.4, 1.8, "charcoal", n=8))
@@ -204,23 +231,61 @@ def microwave():
 
 def twin_tub():
     t = cm("gear_washing_machine_a", 40, .4)
-    t.add(m.box(-38, 38, 4, 84, -22, 22, "sign_white", bevel=1.6), m.box(-35, 35, 0, 5, -19, 19, "charcoal"), m.box(-38, 38, 83, 97, -22, -10, "sky", bevel=1.4))
-    t.add(m.box(-35, 7, 83, 86.4, -9, 20, "sky", bevel=1), m.box(11, 35, 83, 86.4, -9, 20, "sky", bevel=1), m.box(-19, -9, 86, 88, 14, 17, "sign_white"), m.box(18, 28, 86, 88, 14, 17, "sign_white"))
-    for x in (-26, -10, 22):
-        t.add(disc(x, 90.6, -10.6, 3.4, 2.6, "sign_white", "z"), m.box(x - .6, x + .6, 88.4, 93, -8.4, -7.2, "charcoal"))
-    t.add(m.box(-34, 34, 12, 15, 21.6, 22.6, "sky"), m.path_tube([(37, 20, -12), (46, 17, -14), (47, 6, -10), (52, 1.8, 0), (58, 1.8, 10)], 1.7, "ash", sides=8))
+    t.add(m.box(-38, 38, 4, 82, -22, 22, "sign_white", 2),
+          m.box(-36, 36, 0, 6, -20, 20, "charcoal", 1),
+          m.box(-38.5, 38.5, 79, 84, -22, 22, "sky", 1.3),
+          m.box(-38, 38, 83, 97, -22, -10, "sign_white", 1.4),
+          m.box(-36, 36, 85, 95.5, -11, -9, "navy", .65))
+    for x, w in ((-14, 22), (23, 13)):
+        t.add(m.box(x-w, x+w, 83, 86, -9, 20, "navy", 1),
+              m.box(x-w+1, x+w-1, 85.5, 87, -8, 19, "sky", .6),
+              m.box(x-6, x+6, 86, 88.4, 13, 17, "sign_white", .7))
+    for x, a in ((-26, -32), (-10, 0), (22, 55)):
+        t.add(disc(x, 90.6, -10, 3.6, 3.2, "sign_white", "z", 9),
+              m.rotate(m.box(x-.55, x+.55, 88, 93.3, -7.4, -5.9, "teal"), "z", a, (x, 90.6, 0)))
+    for s in (-1, 1):
+        for z in (-11, -3, 5, 13):
+            t.add(m.box(*sorted((37*s, 38.7*s)), 16, 70, z, z+3, "sign_white", .65))
+    t.add(m.box(-37, 37, 7, 12, 20, 22.8, "sky", .8),
+          m.box(-32, 32, 10, 41, -23.5, -21, "galv", .75))
+    for i in range(5):
+        t.add(m.box(-22, 22, 16+4*i, 18+4*i, -24.7, -23, "charcoal"))
+    t.add(m.path_tube([(37, 20, -12), (45, 18, -12), (47, 8, -10), (50, 2, -5),
+                       (58, 2, 8)], 1.8, "ash", 8),
+          m.tube((56, 2, 5), (59, 2, 10), 2.25, "navy", 8))
+    for i in range(5):
+        p = (45+.4*i, 18-2*i, -12+.4*i)
+        t.add(m.tube(p, m.add(p, (.2, -1, .2)), 2.15, "galv_dark", 6, exact=True))
     return metres(t)
 
 
 def toaster():
-    t = cm("gear_toaster_a", 60)
-    t.add(m.box(-13, 13, 1, 17, -8, 8, "red", bevel=2.2), m.box(-12, 12, 0, 1.6, -7, 7, "charcoal"))
-    slice_ = [(-7, 12), (7, 12), (7, 19.4), (7.7, 20.4), (7.4, 22), (5.8, 22.8), (-5.8, 22.8), (-7.4, 22), (-7.7, 20.4), (-7, 19.4)]
-    crumb = dict(regions=[("cream", [m._inset([(float(a), float(b)) for a, b in slice_], 1.0)])])
-    for z in (-3, 3):
-        t.add(m.box(-9.6, 9.6, 16.6, 17.4, z - 1.5, z + 1.5, "black"), m.prism(slice_, z - .85, z + .85, "bread", axis="z", bevel=.25, paint_lo=crumb, paint_hi=crumb))
-    t.add(m.box(12.6, 13.6, 4, 14, -1, 1, "charcoal"), m.box(13, 16, 10, 11.6, -2, 2, "charcoal", bevel=.3), disc(13, 4.4, 5, 1.4, 1.2, "sign_white", "x"))
-    t.add(m.box(-9, 9, 2.6, 3.4, 7.6, 8.4, "maroon"), m.box(-9, 9, 2.6, 3.4, -8.4, -7.6, "maroon"), m.path_tube([(-12.6, 3, 0), (-14, 2.6, 0), (-14.6, .6, 1), (-14.4, .5, 4), (-13.4, .5, 7)], .5, "charcoal", sides=6))
+    t = cm("gear_toaster_a", 55, .09)
+    # Roll the steel shell over the shoulders into a polished slot surround.
+    rings = []
+    for y, w, d in ((1, 11.9, 7), (1.8, 12.9, 8), (3, 12.9, 8), (13.5, 12.9, 8),
+                    (15.8, 12.2, 7.4), (16.5, 11.6, 6.8), (17.1, 10.2, 6.1)):
+        rings.append([(sx*(w-3)+3*math.cos(a), y, sz*(d-3)+3*math.sin(a))
+                      for k, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1)))
+                      for a in [math.pi*(k+i/4)/2 for i in range(5)]])
+    t.add(loft(rings, "red", lambda i, k, h: "steel" if i in (1, 5) else "red", high="galv"),
+          m.box(-11.5, 11.5, 0, 1.6, -6.7, 6.7, "charcoal", .55))
+    for z, h in ((-3, 22.6), (3, 21.6)):
+        crust = [(-7, 12), (7, 12), (7, h-3.4), (7.7, h-2.4), (7.4, h-.8),
+                 (5.8, h), (-5.8, h), (-7.4, h-.8), (-7.7, h-2.4), (-7, h-3.4)]
+        regions = [("sand", [m._inset(crust, .65)]), ("cream", [m._inset(crust, 1.2)])]
+        for x, y in ((-4, 2), (-3, 2.6), (1, 3), (3, 2), (4, 3.2)):
+            regions.append(("sand", [m.ngon(x, h-y, .29, 6)]))
+        t.add(m.box(-9.2, 9.2, 16.6, 17.5, z-1.55, z+1.55, "black", .27),
+              m.prism(crust, z-.85, z+.85, "bread", bevel=.21,
+                      paint_lo=dict(regions=regions), paint_hi=dict(regions=regions)))
+    t.add(m.box(12.5, 13.4, 4, 14, -1, 1, "charcoal", .3),
+          m.box(13, 16, 11, 12.6, -2, 2, "charcoal", .48),
+          disc(12.5, 6, 4.4, 1.8, 1.4, "steel", "x"), disc(13.6, 6, 4.4, 1.3, 1, "black", "x"),
+          m.box(14.3, 15, 6, 7.1, 4.2, 4.6, "white"),
+          disc(12.6, 6, -4, .86, .84, "lamp_amber", "x", 8),
+          m.path_tube([(-12.4, 3, 0), (-13.6, 2.6, 0), (-14.2, .6, 1), (-14, .5, 4),
+                       (-13, .5, 7)], .5, "charcoal", sides=6))
     return metres(t)
 
 
@@ -264,23 +329,33 @@ def _ring(x, y, z, r, w, sw, axis="z", n=20, sides=6):
 
 def bar_heater():
     t = cm("gear_heater_bar_a", 50)
-    t.add(m.box(-21, 21, 4, 30, -5, -1, "teal", bevel=1.2), m.frame(-18.2, 18.2, 7, 26.6, -2, 1.4, 2.6, "teal"), m.box(-18.6, 18.6, 6.6, 27, -1.6, -.4, "steel"))
-    t.add(m.prism([(-1.4, 27), (-1.4, 7), (.6, 11), (-.2, 17), (.6, 23)], -18, 18, "galv", axis="x"))     # the shiny reflector
+    t.add(m.box(-21, 21, 4, 30, -5, -1, "teal", bevel=1.2),
+          m.frame(-18.2, 18.2, 7, 26.6, -2, 1.4, 2.6, "teal"))
+    # Two curved reflectors meet on a ridge between the elements.
+    for y in (12, 22):
+        profile = [(y + k, -.6 + .14 * k * k) for k in range(-5, 6)]
+        t.add(m.strip(profile, .65, -18.6, 18.6, "galv", lambda h, z, x: (x, h, z), smooth=True))
     for y in (12, 22):
         t.add(m.tube((-17, y, 3), (17, y, 3), 1.1, "ember", segments=8))
         for x in (-17, 17):
             t.add(m.box(x - 1.1, x + 1.1, y - 1.8, y + 1.8, -1, 4.6, "sign_white", bevel=.3))
-    for i in range(9):                                        # the guard: upright wires held by two cross wires
-        x = -18 + 4.5 * i
-        t.add(m.path_tube([(x, 5.6, .8), (x, 8, 6.4), (x, 26, 6.4), (x, 28.2, .8)], .34, "galv_dark", sides=4, up=(1, 0, 0)))
+    for i in range(17):                                        # the guard: upright wires held by three cross wires
+        x = -18 + 2.25 * i
+        t.add(m.path_tube([(x, 5.6, .8), (x, 8, 6.4), (x, 26, 6.4), (x, 28.2, .8)], .2, "galv_dark", sides=4, up=(1, 0, 0)))
     for y in (8.4, 17, 25.6):
-        t.add(m.tube((-18.4, y, 6.5), (18.4, y, 6.5), .38, "galv_dark", segments=5))
+        t.add(m.tube((-18.4, y, 6.5), (18.4, y, 6.5), .27, "galv_dark", segments=5))
     for x in (-15, 15):
         t.add(m.box(x - 1.6, x + 1.6, 0, 5, -9, 8, "charcoal", bevel=.6))
     # behind: air slots, a carrying grip and the cord
-    for i in range(4):
-        t.add(m.box(-14, 14, 19.4 + 2.1 * i, 20.4 + 2.1 * i, -5.5, -4.6, "charcoal"))
-    t.add(m.path_tube([(-6, 28.6, -3.4), (-5.4, 31.4, -3.4), (5.4, 31.4, -3.4), (6, 28.6, -3.4)], .7, "charcoal", sides=7, up=(0, 0, 1)), m.box(-4, 4, 8, 14, -6.2, -4.6, "charcoal", bevel=.4), m.box(12, 15, 28.6, 31, -4, -2, "lamp_red", bevel=.4))
+    for i in range(5):
+        for x in (-9, 0, 9):
+            t.add(m.box(x - 3.6, x + 3.6, 17 + 2.1 * i, 18 + 2.1 * i, -5.6, -4.6, "charcoal"))
+    t.add(m.path_tube([(-6, 28.6, -3.4), (-5.4, 31.4, -3.4), (5.4, 31.4, -3.4), (6, 28.6, -3.4)], .7, "charcoal", sides=7, up=(0, 0, 1)), m.box(-4, 4, 8, 14, -6.2, -4.6, "charcoal", bevel=.4))
+    for x in (11, 15):
+        t.add(m.box(x - 1.9, x + 1.9, 29, 30.6, -4.9, -.8, "charcoal", bevel=.3),
+              m.box(x - 1.3, x + 1.3, 30, 31.4, -4.4, -1.3, "lamp_red", bevel=.3))
+    for x in (-19.4, 19.4):
+        t.add(m.box(x - 1, x + 1, 6, 28, -.4, 4.2, "teal", bevel=.6))
     t.add(m.path_tube([(0, 11, -6), (0, 10.4, -7.6), (1, 4, -8.4), (4, .5, -8.6), (9, .5, -7.8), (12, .5, -8.4)], .5, "charcoal", sides=6))
     return metres(t)
 
@@ -380,39 +455,72 @@ def washbasin():
 
 def shower():
     t = cm("gear_shower_a", 45, .5)
-    t.add(m.box(-45, 45, 0, 10, -45, 45, "sign_white", bevel=1), m.box(-39, 39, 9.2, 11, -39, 39, "steel"), m.box(-3, 3, 10.4, 12, -30, -24, "charcoal"))
+    t.add(m.box(-45, 45, 0, 9, -45, 45, "sign_white", bevel=1),
+          m.box(-42, 42, 8, 10, -42, 42, "white"),
+          m.prism([(-42, 39), (39, 39), (39, -42), (44.5, -42), (44.5, 44.5), (-42, 44.5)],
+                  7, 14, "sign_white", axis="y", bevel=.8))
+    t.add(m.lathe([(0, 9), (5, 9), (5, 10.8), (3.8, 11), (0, 11)], 12, "steel",
+                  at=(0, 0, -23), exact=True, colours=["steel"] * 3 + ["charcoal"]))
+    for z in (-25, -23, -21):
+        t.add(m.box(-3.6, 3.6, 10, 11.4, z - .42, z + .42, "steel"))
     # two walls of tiles, white joints showing between them
-    t.add(m.box(-45, 45, 9, 205, -45, -42.4, "sign_white"), m.box(-45, -42.4, 9, 205, -42.6, 45, "sign_white"))
-    wide, high = 84.6 / 5, 194 / 10
-    for r in range(10):
-        for c in range(5):
-            sw = "blue" if r == 6 else "sky"
-            y0, a = 10.2 + high * r, -41.6 + 1.0 + wide * c
-            t.add(_tile(a, a + wide - 1.3, y0, y0 + high - 1.3, -43, -41.2, sw, "z"), _tile(a, a + wide - 1.3, y0, y0 + high - 1.3, -43, -41.2, sw, "x"))
-    t.add(m.tube((10, 100, -39), (10, 186, -39), 1.2, "steel", segments=8), tube([(10, 184, -39), (10, 196, -37), (10, 197, -24), (10, 191, -17)], [1.2, 1.2, 1.2, 1.4], "steel", 8), m.move(m.rotate(m.lathe([(0, 0), (8, 0), (7.4, 2.4), (0, 4)], 12, "steel"), "x", 24), 10, 186.4, -15.4))
-    t.add(m.tube((10, 178, -42), (10, 178, -38.6), 1.4, "steel", segments=8))
-    for x, sw in ((0, "red"), (20, "blue")):
-        t.add(m.tube((x, 104, -42), (x, 104, -36), 1.6, "steel", segments=8), m.lathe([(0, 0), (3.4, 0), (3, 3), (0, 3)], 8, "steel", at=(x, 104, -37), axis="z"), disc(x, 104, -34.4, 1.4, 1.2, sw, "z", 8))
-    t.add(m.tube((0, 104, -39), (20, 104, -39), 1.2, "steel", segments=8))
+    tiles = []
+    for r in range(8):
+        for c in range(4):
+            x, y = -40.3 + 21.3 * c, 10.2 + 24.25 * r
+            tiles.append(("blue" if r == 5 else "sky", [m.rect(x, y, x + 20.4, y + 23.35)]))
+    t.add(m.prism(m.rect(-45, 9, 45, 205), -45, -41.2, "sign_white", paint_hi=dict(regions=tiles)),
+          m.prism(m.rect(-41.2, 9, 45, 205), -45, -41.2, "sign_white", axis="x", paint_hi=dict(regions=tiles)))
+    t.add(m.tube((1, 100, -39), (1, 186, -39), 1.2, "steel", segments=8, exact=True), tube([(1, 184, -39), (1, 196, -37), (1, 197, -24), (1, 191, -17)], [1.2, 1.2, 1.2, 1.4], "steel", 8), m.move(m.rotate(m.lathe([(0, 0), (8, 0), (9, .6), (9, 2), (3, 4), (0, 5)], 14, "steel", exact=True, colours=["charcoal", "galv", "steel"]), "x", 24), 1, 186.4, -15.4))
+    t.add(m.tube((1, 178, -42), (1, 178, -38.6), 1.4, "steel", segments=8, exact=True))
+    for x, sw in ((-9, "red"), (11, "blue")):
+        t.add(m.tube((x, 104, -42), (x, 104, -36), 1.6, "steel", segments=8, exact=True), m.lathe([(0, 0), (3.4, 0), (3, 3), (0, 3)], 8, "steel", exact=True, at=(x, 104, -37), axis="z"), disc(x, 104, -34.4, 1.4, 1.2, sw, "z", 8))
+    t.add(m.tube((-9, 104, -39), (11, 104, -39), 1.2, "steel", segments=8, exact=True))
     # the rail with the curtain, on a post at the open corner
-    t.add(m.tube((-43, 200, 42), (43, 200, 42), 1.2, "steel", segments=8), m.tube((43, 200, -43), (43, 200, 43), 1.2, "steel", segments=8), m.tube((43, 9, 43), (43, 201, 43), 1.3, "steel", segments=8))
-    pts = [(16 + 26 * i / 12, 42 + (2.6 if i % 2 else -2.6)) for i in range(13)]
-    t.add(m.strip(pts, .7, 14, 200, "yellow", lambda s, h, y: (s, y, h), smooth=True))
+    t.add(m.tube((-43, 200, 42), (43, 200, 42), 1.2, "steel", segments=8, exact=True), m.tube((43, 200, -43), (43, 200, 43), 1.2, "steel", segments=8, exact=True), m.tube((43, 9, 43), (43, 201, 43), 1.3, "steel", segments=8, exact=True))
+    # A gathered curtain. The folds spread towards a wavy hem below the hooks.
+    folds = [(i / 32, math.sin(i * math.pi / 4)) for i in range(33)]
+
+    def drape(u, fold, y):
+        drop = (195 - y) / 180
+        return (20 + 20 * u - 8 * drop * (1 - u), y + drop * (1.4 * fold + 2 * u), 42 + (2 + 2 * drop) * fold)
+
+    t.add(m.strip(folds, .18, 15, 195, "yellow", drape, smooth=True))
+    for x in (20, 25, 30, 35, 40):
+        t.add(m.lathe([(1.4, -.5), (2.5, -.5), (2.5, .5), (1.4, .5)], 8, "galv", axis="x",
+                      at=(x, 199, 42), exact=True),
+              m.box(x - .6, x + .6, 192, 197, 41, 43, "galv"))
+    # Corner shelf with a soap bar and a capped bottle.
+    t.add(m.prism([(-43, -43), (-13, -43), (-43, -13)], 114, 117, "sign_white", axis="y", bevel=.6),
+          m.lathe([(0, 116), (4, 116), (4, 130), (2, 133), (2, 136), (0, 136)], 10, "blue",
+                  at=(-35, 0, -32), exact=True, colours=["blue"] * 3 + ["white"]),
+          m.box(-29, -21, 116, 120, -40, -34, "cream", bevel=1.5))
     # outside, on the plaster: the two water pipes with their stop taps
-    for x, sw in ((0, "red"), (20, "blue")):
-        t.add(m.tube((x, 104, -44), (x, 104, -46.6), 1.4, "ochre", segments=7), m.tube((x, 9, -46.4), (x, 105, -46.4), 1.1, "ochre", segments=7), m.lathe([(0, 40), (2, 40), (2, 46), (0, 46)], 8, "steel", at=(x, 0, -46.4)))
+    for x, sw in ((-9, "red"), (11, "blue")):
+        t.add(m.tube((x, 104, -44), (x, 104, -46.6), 1.4, "ochre", segments=7, exact=True), m.tube((x, 9, -46.4), (x, 105, -46.4), 1.1, "ochre", segments=7, exact=True), m.lathe([(0, 40), (2, 40), (2, 46), (0, 46)], 8, "steel", exact=True, at=(x, 0, -46.4)))
         t.add(m.tube((x, 43, -46), (x, 43, -49), .7, "steel", segments=6), m.box(x - 3, x + 3, 42, 44, -49.6, -48.6, sw))
     return metres(t)
 
 
 def mirror():
-    t = cm("gear_mirror_a", 45)
-    t.add(m.box(-22, 22, 4, 152, -2, 2, "wood", bevel=1), m.box(-18, 18, 9, 147, 1.4, 2.7, "sky"))
-    for x, y in ((-6, 70), (3, 84)):
-        t.add(m.prism([(x - 8, y - 14), (x - 5.4, y - 14), (x + 10, y + 16), (x + 7.4, y + 16)], 2.2, 3.1, "sign_white"))
-    for x in (-17, 17):
-        t.add(m.tube((x, 128, -2), (x * .9, 0, -40), 1.6, "wood_dark", segments=8), m.tube((x, 6, 0), (x, 0, 2), 1.8, "wood_dark", segments=8))
-    t.add(m.tube((-15.6, 24, -33), (15.6, 24, -33), 1.2, "wood_dark", segments=8))
+    t = cm("gear_mirror_a", 45, .28)
+    def arch(r, bottom):
+        return [(-r, bottom), (r, bottom)] + [(r*math.cos(a), 132+r*math.sin(a))
+                                               for a in (i*math.pi/16 for i in range(17))]
+
+    # Two highlights cut directly into the silvering.
+    light = [("glass", [[(-18, 49), (-18, 79), (18, 126), (18, 96)]]),
+             ("sign_white", [[(-18, 39), (-18, 43), (18, 90), (18, 86)]])]
+    frame = m.prism(arch(22, 1), -2, 2, "wood_dark", bevel=.85)
+    frame += m.prism(arch(20.5, 4), 1.4, 2.9, "wood", bevel=.55)
+    frame += m.prism(arch(19, 6), 2.5, 3.6, "sky", paint_hi=dict(regions=light))
+    t.add(m.rotate(frame, "x", -6))
+    for x in (-16, 16):
+        t.add(m.tube((x, 111, -12), (x, 1, -41), 1.85, "wood", 10),
+              m.box(x-2.8, x+2.8, 107, 115, -16, -12, "ochre", .6),
+              m.box(x-2.7, x+2.7, 0, 4, -3, 3, "wood_dark", .7),
+              m.tube((x, 35, -4), (x, 35, -33), .68, "ochre", 6))
+    t.add(m.tube((-17, 20, -36), (17, 20, -36), 1.4, "wood_dark", 8))
     return metres(t)
 
 
@@ -658,9 +766,10 @@ def umbrella():
 
 def generator():
     t = cm("gear_generator_a", 45, .3)
-    pipe = lambda a, b, r=1.5: t.add(m.tube(a, b, r, "black", segments=8))
+    pipe = lambda a, b, r=1.5: t.add(m.tube(a, b, r, "black", segments=8, exact=True))
     for z in (-21, 21):                                       # the frame
-        t.add(m.path_tube([(-31, 20, z), (-31, 56, z), (29, 56, z), (29, 2.6, z), (-31, 2.6, z), (-31, 21, z)], 1.6, "black", sides=8, up=(0, 0, 1)))
+        t.add(m.path_tube([(-31, 20, z), (-31, 56, z), (29, 56, z), (29, 2.6, z), (-31, 2.6, z), (-31, 19, z)], 1.6, "black", sides=8, up=(0, 0, 1)))
+        t.add(m.tube((-31, 17, z), (-31, 22, z), 1.95, "black", segments=10, exact=True))
     for x in (-28, 26):
         pipe((x, 56, -21), (x, 56, 21)), pipe((x, 2.6, -21), (x, 2.6, 21))
     for x in (-20, 17):                                       # the engine stands on two cross bars, the tank hangs on two more
@@ -668,23 +777,28 @@ def generator():
         for z in (-21, 21):
             t.add(m.box(x - 1.2, x + 1.2, 36, 56, z - .5, z + .5, "black"))
         for z in (-11, 11):
-            t.add(m.lathe([(0, 4.6), (2.4, 4.6), (2.4, 9), (0, 9)], 12, "rubber", at=(x, 0, z)))
+            t.add(m.lathe([(0, 4.6), (2.4, 4.6), (2.4, 9), (0, 9)], 10, "rubber", exact=True, at=(x, 0, z)))
     for x in (-27, 25):
         for z in (-20, 20):
-            t.add(m.lathe([(0, 0), (2.6, 0), (2.2, 3), (0, 3)], 12, "rubber", at=(x, 0, z)))
+            t.add(m.lathe([(0, 0), (2.6, 0), (2.2, 3), (0, 3)], 10, "rubber", exact=True, at=(x, 0, z)))
     t.add(loft([egg(24, 15, 37.4, 0, 5, 28), egg(26, 17.6, 40, 0, 5, 28), egg(26, 17.6, 48, 0, 5, 28), egg(22, 14, 52.6, 0, 4, 28), egg(12, 7, 53.6, 0, 3, 28)], "red"))
-    t.add(m.lathe([(0, 53), (4.2, 53), (4.2, 55.4), (3.4, 56), (0, 56)], 14, "black", at=(10, 0, 0)))
+    t.add(m.lathe([(0, 53), (4.2, 53), (4.2, 55.4), (3.4, 56), (0, 56)], 14, "black", exact=True, at=(10, 0, 0)))
     # the engine: crank case, finned cylinder, starter with its cord, exhaust; behind it the round generator
     t.add(m.box(-25, -4, 8, 25, -12, 12, "charcoal", bevel=1.6), m.box(-21, -7, 24, 36, -9, 9, "galv_dark"))
     for i in range(5):
         t.add(m.box(-22.4, -5.6, 25 + 2.3 * i, 26.1 + 2.3 * i, -10.6, 10.6, "galv"))
-    t.add(m.lathe([(0, -29.6), (3, -29.6), (8.4, -29), (10.4, -27.4), (10.4, -24), (0, -24)], 14, "red", at=(0, 17.4, 0), axis="x"))
-    t.add(m.lathe([(0, -30.4), (3.4, -30.4), (3.4, -29), (0, -29)], 10, "black", at=(0, 17.4, 0), axis="x"), m.tube((-27.4, 25.6, 0), (-27.4, 31, 5), .35, "sign_white", segments=5), m.tube((-27.4, 31, 1.6), (-27.4, 31, 8.4), 1.1, "black", segments=8))
-    t.add(m.lathe([(0, -4.6), (11.6, -4.6), (12, -3), (12, 14), (10.4, 17), (4, 18.4), (0, 18.4)], 14, "galv", at=(0, 18, 0), axis="x"))
-    for i in range(5):                                        # air slots round the end of the generator
-        a = math.pi * (i + .5) / 5
-        t.add(m.box(16.4, 18.8, 18 + 7.4 * math.sin(a) - .7, 18 + 7.4 * math.sin(a) + .7, 7.4 * math.cos(a) - 2, 7.4 * math.cos(a) + 2, "charcoal"))
-    t.add(m.path_tube([(-14, 29, -8), (-14, 29, -13), (-9, 29, -15), (-3, 29, -15)], 1.3, "steel", sides=8), m.lathe([(0, -4), (3.6, -4), (4.4, -3), (4.4, 12), (3.6, 13), (0, 13)], 12, "steel", at=(0, 29, -15), axis="x"), m.tube((12, 29, -15), (17, 29, -15), 1.1, "charcoal", segments=8))
+    t.add(m.lathe([(0, -29.6), (3, -29.6), (8.4, -29), (10.4, -27.4), (10.4, -24), (0, -24)], 16, "red", exact=True, at=(0, 17.4, 0), axis="x"))
+    t.add(m.lathe([(0, -30.4), (3.4, -30.4), (3.4, -29), (0, -29)], 10, "black", at=(0, 17.4, 0), axis="x"), m.tube((-27.4, 25.6, 0), (-27.4, 31, 5), .35, "sign_white", segments=5), m.tube((-27.4, 31, 1.6), (-27.4, 31, 8.4), 1.1, "black", segments=8, exact=True))
+    t.add(m.lathe([(0, -4.6), (11.6, -4.6), (12, -3), (12, 14), (10.4, 17), (4, 18.4), (0, 18.4)], 16, "galv", exact=True, at=(0, 18, 0), axis="x"))
+    # Slots in the starter cover, with a matching pattern on the alternator.
+    slots = []
+    for i in range(12):
+        a = math.tau * i / 12
+        slots.append(("charcoal", [[(r * math.sin(a) + w * math.cos(a), r * math.cos(a) - w * math.sin(a))
+                                    for r, w in ((4.7, -.7), (8.4, -.7), (8.4, .7), (4.7, .7))]]))
+    t.add(m.move(m.prism(m.ngon(0, 0, 9, 16), -29.9, -28, "red", axis="x", paint_lo=dict(regions=slots)), dy=17.4),
+          m.move(m.prism(m.ngon(0, 0, 9, 16), 16.4, 18.5, "galv", axis="x", paint_hi=dict(regions=slots)), dy=18))
+    t.add(m.path_tube([(-14, 29, -8), (-14, 29, -13), (-9, 29, -15), (-3, 29, -15)], 1.3, "steel", sides=8), m.lathe([(0, -4), (3.6, -4), (4.4, -3), (4.4, 12), (3.6, 13), (0, 13)], 12, "steel", exact=True, at=(0, 29, -15), axis="x"), m.tube((12, 29, -15), (17, 29, -15), 1.1, "charcoal", segments=8, exact=True))
     t.add(m.path_tube([(-14, 28, 8), (-14, 28, 14), (-14, 28, 15)], 1.6, "charcoal", sides=8), m.box(-20, -8, 23.4, 33.4, 13.6, 18.6, "black", bevel=1.2))
     # the front plate: two plugs, a switch, a lamp
     t.add(m.box(-3, 24, 12, 34, 11, 18, "sign_white", bevel=.7), m.box(20, 22, 6, 13, 12, 14, "black"), m.box(-1, 1, 6, 13, 12, 14, "black"))
@@ -693,6 +807,17 @@ def generator():
         for a, b in ((0, 1.6), (-1.6, -1.2), (1.6, -1.2)):
             t.add(m.lathe([(0, 0), (.75, 0), (.75, 1.6), (0, 1.6)], 5, "black", at=(x + a, 18.2 + b, 17.9), axis="z", smooth=False))
     t.add(m.box(3, 7, 25.4, 30.6, 17.6, 19.4, "lamp_red", bevel=.4), disc(14.4, 28, 17.6, 2.6, 1.2, "charcoal", "z", 12), m.box(14.1, 14.7, 28, 30.2, 18.6, 19.6, "sign_white"))
+    # Fuel tap, hose to the carburettor and ribs on the air cleaner.
+    t.add(m.tube((-10, 40, 13), (-10, 34, 13), 1.6, "steel", segments=8),
+          m.path_tube([(-10, 35, 13), (-5, 33, 15), (-5, 22, 15), (-10, 20, 15), (-13, 25, 15)],
+                      .65, "rubber", sides=6))
+    for i in range(4):
+        t.add(m.box(-18, -10, 25 + i * 2, 25.9 + i * 2, 18, 19.4, "charcoal"))
+    for z in (-9, 9):
+        for y in (12, 16, 20, 24):
+            t.add(m.box(-3, 14, y, y + .8, z - 4, z + 4, "galv_dark"))
+    for x in (4.4, 14.4):
+        t.add(m.box(x - 4, x + 4, 21.6, 23, 17, 20, "navy"))
     return metres(t)
 
 
@@ -830,9 +955,34 @@ def hand_tools():
 
 
 def drill():
-    t = cm("gear_drill_a", 60)
-    t.add(m.lathe([(0, -10), (3.6, -9.4), (4.2, -6), (4.2, 5), (3.4, 8), (0, 8)], 14, "purple", at=(0, 21, 0), axis="z"), m.lathe([(0, 7.6), (2.6, 7.6), (2.2, 12), (1.2, 13.6), (0, 13.6)], 12, "charcoal", at=(0, 21, 0), axis="z"), m.tube((0, 21, 13), (0, 21, 22), .45, "steel", segments=7))
-    t.add(m.prism([(-3.4, 19), (3.0, 19), (1.0, 5), (-5.4, 5)], -2.1, 2.1, "charcoal", axis="x", bevel=.7), m.box(-3.6, 3.6, 0, 6, -8.4, 4.4, "charcoal", bevel=.9), m.box(-3.8, 3.8, 1.4, 2.6, -8.6, 4.6, "ash"), m.box(-.9, .9, 13.4, 17, 2, 4.4, "red", bevel=.3))
+    t = cm("gear_drill_a", 52, .1)
+    # Rubber end cap, vented motor shell and torque collar.
+    def turn(profile, sw, n=20):
+        t.add(m.lathe(profile, n, sw, at=(0, 21, 0), axis="z", exact=True))
+
+    turn([(0, -10), (3, -10), (3.8, -9), (3.8, -7), (0, -7)], "rubber")
+    turn([(0, -8), (3.8, -8), (4.2, -7.4), (4.2, 1.5), (3.9, 4), (0, 4)], "jac_deep")
+    turn([(0, 3.8), (3.65, 3.8), (3.65, 7.3), (3, 7.7), (0, 7.7)], "rubber")
+    turn([(3.4, 4.1), (3.9, 4.1), (3.9, 4.7), (3.4, 4.7)], "charcoal")
+    turn([(0, 7.5), (2.45, 7.5), (2.6, 8.1), (2.6, 11.6), (1.7, 13), (0, 13)], "charcoal")
+    turn([(0, 12.7), (1.65, 12.7), (1.1, 13.9), (.43, 13.9), (.43, 21.6), (0, 22)], "steel", 12)
+    for i in range(12):
+        ribs = m.box(-.32, .32, 3.4, 3.92, 5.1, 7, "charcoal")
+        ribs += m.box(-.2, .2, 2.4, 2.8, 8.3, 11.2, "black")
+        t.add(m.move(m.rotate(ribs, "z", 30*i), dy=21))
+    for s in (-1, 1):
+        for z in (-6.6, -5.4, -4.2, -3):
+            t.add(m.rotate(m.box(*sorted((3.7*s, 4.32*s)), 19.5, 22.5, z, z+.53, "black"),
+                           "x", 16, (0, 21, z)))
+    t.add(m.prism([(-4, 19), (3, 19), (1, 5), (-5.4, 5)], -2.1, 2.1, "charcoal", axis="x", bevel=.7),
+          m.prism([(-3.6, 18), (-.5, 18), (-2.6, 6), (-5, 6)], -2.24, 2.24, "charcoal", axis="x", bevel=.37),
+          m.box(-1.45, 1.45, 13.4, 17.5, 1.5, 4.4, "charcoal", bevel=.46),
+          m.box(-2.7, 2.7, 15.9, 17.3, -.6, 1.3, "black", .32))
+    t.add(m.box(-3.8, 3.8, 0, 5, -8.4, 4.4, "charcoal", bevel=.9),
+          m.box(-3.45, 3.45, 4.6, 6.6, -7.9, 4, "jac_deep", .5),
+          m.box(-1.8, 1.8, 2, 4.5, 4, 4.9, "charcoal", .4))
+    for z in (-6, -4.5, -3, -1.5):
+        t.add(m.box(-3.96, 3.96, 1.25, 3.8, z, z+.64, "rubber"))
     return metres(t)
 
 

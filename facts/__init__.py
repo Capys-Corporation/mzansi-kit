@@ -18,6 +18,7 @@ SECTIONS = (
     ("Food", "food", ("food",)), ("Household things", "household", ("gear",)), ("School", "school", ("school",)),
     ("Sport and games", "sport", ("sport",)), ("Celebrations", "celebrations", ("party",)), ("Animals", "animals", ("animal",)),
     ("Plants and landscape", "plants", ("nature",)),
+    ("Marks for adverts", "marks", ("mark",)),
 )
 PLACE = {word: i for i, (_, _, words) in enumerate(SECTIONS) for word in words}
 found = {}

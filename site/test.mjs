@@ -36,6 +36,7 @@ test('the finished page has every file it names, and fits on GitHub', { skip: !s
   assert.ok(b.street.wide?.length > 50 && b.street.tall?.length > 50, 'the street can be touched');
   const s = JSON.parse(readFileSync(join(site, 'street.json'), 'utf8')), known = new Set(b.models.map((m) => m.n));
   for (const m of s.movers) { assert.ok(known.has(m.name), m.name); for (const l of ['day', 'dusk']) need(`pictures/s/${m.key}-${l}.webp`); }
+  for (const f of b.films || []) { assert.ok(f.title && f.say && f.time); for (const k of ['file', 'small', 'poster']) need(f[k]); if (f.words) need(f.words); }
   for (const x of b.made || []) { need(x.picture); assert.ok(x.alt && x.title && x.say); if (x.link) need(x.link + 'index.html'); }
   for (const n of [...b.street.wide, ...b.street.tall, ...b.street.strip]) assert.ok(known.has(n), n);
   const page = readFileSync(join(site, 'index.html'), 'utf8');
@@ -53,4 +54,7 @@ test('nothing on the page comes from another server', () => {
     const t = readFileSync(new URL('./' + f, import.meta.url), 'utf8');
     assert.doesNotMatch(t, /(src|srcset|poster)="https?:|url\(['"]?https?:|import[^;]*['"]https?:|fetch\(['"`]https?:/, f);
   }
+});
+test('each example says something while its models are on the way', () => {
+  for (const n of ['game', 'lesson', 'app']) { const t = readFileSync(new URL(`./made/${n}/index.html`, import.meta.url), 'utf8'); assert.match(t, /id="wait" role="status"/, n); assert.match(t, /body\[data-ready\] #wait\{display:none\}/, n); }
 });
